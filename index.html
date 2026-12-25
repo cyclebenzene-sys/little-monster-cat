@@ -25,7 +25,8 @@ button:focus-visible{outline:4px solid #ffb02e;outline-offset:3px}
 #say,#when{font-weight:900;color:#fff;-webkit-text-stroke:6px #33264f;paint-order:stroke fill;stroke-linejoin:round}
 #say{font-size:21px;line-height:1.35}
 #when{font-size:16px;-webkit-text-stroke-width:5px}
-#say,#when{max-width:calc(100% - 172px);text-wrap:balance}
+#say,#when{max-width:calc(100% - 150px);text-wrap:balance}
+#say{word-break:keep-all;overflow-wrap:anywhere}
 #open{pointer-events:auto;height:40px;padding:0 16px;border-radius:20px;background:#fff;color:#d2335c;font-weight:900;font-size:15px}
 #wish{display:grid;gap:2px;margin-top:4px;padding:9px 18px;border-radius:20px;background:#fff;color:#33264f;box-shadow:0 4px 12px #6b234040}
 #wish b{font-size:20px;font-weight:900;color:#d2335c}
@@ -707,7 +708,7 @@ function words() {
   const bad = net === 'denied' ? '這把鑰匙打不開，請用原本的完整連結' : net !== 'ok' && Date.now() - since > 4000 ? '現在連不上網路，連上後會自動送出' : ''; put('#net', bad); show('#net', bad);
   if (!v || !seen) { put('#say', net === 'denied' ? '找不到小貓' : '正在找小貓…'); return; }
   const n = v.fish.length, e = v.ev, hid = v.fish.filter(f => f.s).length, want = v.want && Date.now() - v.want.t < 864e5 ? v.want.w : null; put('#say', SAY[v.lv]);
-  put('#when', touching && near ? '你們一起摸到牠了' : near ? `${TA}在摸牠，${I}也按住牠` : touching ? `等${TA}也按住牠` : him && e ? `她${ago(e.t)}${e.m === 'eat' ? (read === e.n ? '看了你的紙條' : '收下你的魚') : e.m === 'up' ? '不開心' : '開心了一下'}` : petted ? '' : '按住小貓可以摸牠');
+  put('#when', touching && near ? '你們一起摸到牠了' : near ? `${TA}在摸牠，${I}也按住牠` : touching ? `等${TA}也按住牠` : him && e ? `她${ago(e.t).replace(/^\d/, ' $&')}${e.m === 'eat' ? (read === e.n ? '看了你的紙條' : '收下你的魚') : e.m === 'up' ? '不開心' : '開心了一下'}` : petted ? '' : '按住小貓可以摸牠');
   // 她想要什麼
   show('#wish', him && want); if (want) { put('#wish b', WANT[want][1]); put('#wish span', WANT[want][2]); }
   show('#open', !him && (want || v.lv > 0)); put('#open', want ? `想要：${WANT[want][0]}` : '告訴他妳想要什麼'); show('#ask', !him && asking);
