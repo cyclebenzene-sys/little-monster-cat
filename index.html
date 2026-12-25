@@ -17,21 +17,44 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 button:focus-visible{outline:4px solid #ffb02e;outline-offset:3px}
 #phone{position:relative;width:100%;height:100dvh;max-width:calc(100dvh*.6);overflow:hidden;user-select:none;-webkit-user-select:none}
 @media(min-width:600px){#phone{height:calc(100dvh - 28px);border-radius:34px}}
-#phone>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#phone>svg,#wall{position:absolute;inset:0;width:100%;height:100%;display:block}
+#phone>svg{pointer-events:none}
+#wall{object-fit:cover}
 #head{position:absolute;inset:calc(30px + env(safe-area-inset-top)) 16px auto;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;pointer-events:none}
 #tag{background:#8a4fc0;color:#fff;font-weight:900;font-size:17px;padding:5px 16px;border-radius:20px}
 #say,#when{font-weight:900;color:#fff;-webkit-text-stroke:6px #33264f;paint-order:stroke fill;stroke-linejoin:round}
 #say{font-size:21px;line-height:1.35}
 #when{font-size:16px;-webkit-text-stroke-width:5px}
+#say,#when{max-width:calc(100% - 172px);text-wrap:balance}
+#open{pointer-events:auto;height:40px;padding:0 16px;border-radius:20px;background:#fff;color:#d2335c;font-weight:900;font-size:15px}
+#wish{display:grid;gap:2px;margin-top:4px;padding:9px 18px;border-radius:20px;background:#fff;color:#33264f;box-shadow:0 4px 12px #6b234040}
+#wish b{font-size:20px;font-weight:900;color:#d2335c}
+#wish span{font-size:14px;font-weight:700}
+.snap{position:absolute;top:calc(36px + env(safe-area-inset-top));width:76px;padding:5px 5px 4px;border-radius:5px;background:#fff;box-shadow:0 4px 10px #6b234059;font-size:12px;font-weight:700;line-height:1.3}
+.snap::before{content:"";position:absolute;left:50%;top:-12px;width:10px;height:20px;margin-left:-5px;border-radius:3px;background:#f0c48c;border:1.5px solid #a8623f}
+.snap img,.snap svg{display:block;width:66px;height:58px;border-radius:2px;object-fit:cover;background:#dfe9fb;color:#5e7fb8}
+.snap b,.snap span{display:block}
+.snap b{font-weight:900}
+.snap:disabled{color:#33264f;cursor:default}
+#snapHer{left:12px;transform:rotate(-4deg)}
+#snapHim{right:12px;transform:rotate(4deg)}
+.wall.her #wall:not([hidden])~#snapHim,.wall.him #wall:not([hidden])~#snapHer{width:auto;padding:3px 9px;top:calc(40px + env(safe-area-inset-top));border-radius:12px;transform:none}
+.wall.her #wall:not([hidden])~#snapHim>:is(img,svg),.wall.him #wall:not([hidden])~#snapHer>:is(img,svg){display:none!important}
+.wall.her #wall:not([hidden])~#snapHim::before,.wall.him #wall:not([hidden])~#snapHer::before{display:none}
+#pet{position:absolute;inset:24% 10% calc(222px + env(safe-area-inset-bottom));background:none;border-radius:40px;touch-action:none;-webkit-touch-callout:none;cursor:grab}
+body:not(.on) :is(#pet,.snap,#open){visibility:hidden}
+#box{position:absolute;right:14px;bottom:calc(212px + env(safe-area-inset-bottom));width:50px;height:50px;border-radius:25px;background:#fff;color:#d2335c;box-shadow:0 4px 10px #6b234059;display:grid;place-items:center}
+#box svg{width:28px;height:28px}
+#box i{position:absolute;right:-4px;top:-5px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#d2335c;color:#fff;font:900 13px/22px inherit;font-style:normal;font-size:13px;line-height:22px}
 #net{background:#fff6d8;color:#5a3a00;font-size:14px;font-weight:700;padding:6px 14px;border-radius:14px}
 #bar{position:absolute;inset:auto 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px;transition:opacity .3s}
 body:not(.on) #bar{opacity:0;pointer-events:none}
-#bowl{display:flex;align-items:center;gap:10px;height:98px;padding:0 10px 0 12px;border-radius:24px;background:#ffffffb8}
+#bowl{position:relative;display:flex;align-items:center;gap:10px;height:98px;padding:0 10px 0 12px;border-radius:24px;background:#ffffffb8}
 #tub{flex:none;width:92px;height:62px}
 #tub svg{width:100%;height:100%;overflow:visible;display:block}
 #tub.plop{animation:plop .45s}
 @keyframes plop{30%{transform:translateY(5px) scale(1.12,.86)}65%{transform:translateY(-3px) scale(.95,1.06)}}
-#fishSay{flex:1;font-weight:700;font-size:16px;line-height:1.35}
+#fishSay{flex:1;font-weight:700;font-size:16px;line-height:1.35;text-wrap:balance}
 #bowl button{flex:none;height:46px;padding:0 4px;border-radius:16px;font-weight:900;font-size:16px;white-space:nowrap}
 #eat{background:#1f6fd0;color:#fff}
 #eatAll{background:#33264f;color:#ffd94f}
@@ -46,25 +69,63 @@ body:not(.on) #bar{opacity:0;pointer-events:none}
 #up{background:#2b284d;color:#ffd94f}
 #down{background:#fff;color:#d2335c}
 #feed{background:#1f6fd0;color:#fff}
+#hide{background:#fff;color:#1f6fd0}
 #feed.full{background:#7d8fae}
+#hide.full{color:#7d8fae}
+#ask{position:absolute;inset:0;z-index:1;display:grid;grid-template-rows:1fr auto;gap:4px;padding:8px 10px 10px 16px;border-radius:24px;background:#fff}
+#ask div{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:16px}
+#ask div+div{gap:8px}
+#bowl #ask [data-w]{flex:1;background:#ffe3ea;color:#b3204a}
+#bowl #ask [aria-pressed=true]{background:#d2335c;color:#fff}
+#bowl #skip{height:30px;padding:0 10px;background:none;color:#6b5a86;font-size:14px;font-weight:700}
+dialog{margin:auto;border:0;padding:20px;width:min(340px,calc(100vw - 32px));border-radius:26px;background:#fff;color:#33264f;text-align:center}
+dialog::backdrop{background:#33264f99}
+dialog button{width:100%;height:52px;border-radius:18px;font-weight:900;font-size:18px;background:#d2335c;color:#fff}
+dialog button.soft{background:#f3edf8;color:#33264f}
+dialog button:disabled{opacity:.6}
+dialog small{display:block;font-size:14px;font-weight:700;color:#6b5a86}
+.acts{display:grid;gap:8px;margin-top:14px}
+#letter{background:#fff8e6;padding:26px 24px 20px;transform:rotate(-1.5deg)}
+#letter p{font-size:23px;font-weight:700;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+#letter small{margin:12px 0 18px}
+#list ul{list-style:none;padding:0;margin:12px 0 16px;max-height:50vh;overflow:auto;display:grid;gap:8px;text-align:left}
+#list li{background:#fff8e6;border-radius:14px;padding:12px 14px;font-size:17px;font-weight:700;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+#list b,#write b,#pic b{font-size:19px;font-weight:900}
+#write{margin-top:max(60px,12vh)}
+#write textarea{display:block;width:100%;height:112px;margin:12px 0 6px;padding:12px 14px;border:2px solid #e3cfa6;border-radius:16px;background:#fff8e6;color:inherit;font:700 18px/1.5 inherit;font-family:inherit;font-size:18px;line-height:1.5;resize:none;user-select:text;-webkit-user-select:text}
+#write textarea:focus{outline:3px solid #ffb02e}
+#pic{padding:14px}
+#pic img{display:block;width:100%;max-height:52vh;object-fit:cover;border-radius:16px;margin-bottom:12px}
+#oops p{font-size:18px;font-weight:700;margin:6px 0 16px}
 #tub.nope{animation:nope .4s}
 @keyframes nope{20%,60%{transform:translateX(-6px) rotate(-3deg)}40%,80%{transform:translateX(6px) rotate(3deg)}}
 .big:disabled{opacity:.55;cursor:default}
-.him .two,.her #feed,.none #bowl,.none .two,.none #feed{display:none}
+.him #hers,.her #his,.none :is(#bar,.snap,#pet,#open){display:none}
+@media(max-width:350px){#tag{font-size:15px;padding:5px 10px}#say{font-size:19px}.big{font-size:20px}}
 @media(prefers-reduced-motion:reduce){#tub.plop,#tub.nope{animation:none}}
 </style>
 </head>
-<body>
+<body class="wall">
 <main id="phone">
-  <svg id="bg" aria-hidden="true"></svg><svg id="cat" aria-hidden="true"></svg>
-  <div id="head"><div id="tag"></div><div id="say" role="status">正在找小貓…</div><div id="when"></div><div id="net" role="status" hidden></div></div>
+  <img id="wall" alt="" hidden><svg id="bg" aria-hidden="true"></svg><svg id="cat" aria-hidden="true"></svg>
+  <button id="pet" aria-label="按住小貓，摸摸牠"></button>
+  <button class="snap" id="snapHer"><img alt="" hidden><svg viewBox="0 0 66 58" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M17 21h8l4-6h8l4 6h8v22H17z"/><circle cx="33" cy="31" r="7"/></svg><b></b><span></span></button><button class="snap" id="snapHim"><img alt="" hidden><svg viewBox="0 0 66 58" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M17 21h8l4-6h8l4 6h8v22H17z"/><circle cx="33" cy="31" r="7"/></svg><b></b><span></span></button>
+  <div id="head"><div id="tag"></div><div id="say" role="status">正在找小貓…</div><div id="when"></div><button id="open" hidden></button><div id="wish" role="status" hidden><b></b><span></span></div><div id="net" role="status" hidden></div></div>
+  <button id="box" hidden><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h22v15H3z"/><path d="M3 8l11 8 11-8"/></svg><i></i></button>
   <div id="bar">
-    <div id="bowl"><div id="tub"><svg viewBox="-330 -110 660 380" aria-hidden="true"></svg></div><div id="side"><div id="fishSay" role="status"></div><div id="acts"><button id="eat" hidden>餵一條</button><button id="eatAll" hidden>全部吃光</button><button id="back" hidden>全部收回</button></div></div></div>
-    <div class="two"><button class="big" id="up">不開心</button><button class="big" id="down">開心</button></div>
-    <button class="big" id="feed">送一條魚</button>
+    <div id="bowl"><div id="ask" hidden><div>要他怎麼做？<button id="skip">先不說</button></div><div><button data-w="hug">抱抱</button><button data-w="talk">聽我說</button><button data-w="quiet">靜一靜</button></div></div><div id="tub"><svg viewBox="-330 -110 660 380" aria-hidden="true"></svg></div><div id="side"><div id="fishSay" role="status"></div><div id="acts"><button id="eat" hidden>餵一條</button><button id="eatAll" hidden>全部吃光</button><button id="back" hidden>全部收回</button></div></div></div>
+    <div class="two" id="hers"><button class="big" id="up">不開心</button><button class="big" id="down">開心</button></div>
+    <div class="two" id="his"><button class="big" id="feed">送一條魚</button><button class="big" id="hide">藏張紙條</button></div>
   </div>
+  <input id="cam" type="file" accept="image/*" capture="environment" hidden>
+  <dialog id="letter"><p></p><small></small><button></button></dialog>
+  <dialog id="list"><b>看過的紙條</b><ul></ul><button data-close>關起來</button></dialog>
+  <dialog id="write"><form><b>在魚裡藏一張紙條</b><textarea aria-label="紙條內容" placeholder="她餵了這條魚，才看得到"></textarea><small></small><div class="acts"><button>藏好，送出去</button><button type="button" class="soft" data-close>先不寫</button></div></form></dialog>
+  <dialog id="pic"><img alt="天空的照片"><b></b><small></small><div class="acts"><button id="send"></button><button id="again" class="soft">重拍一張</button><button id="drop" class="soft">收回這張</button><button class="soft" data-close>關起來</button></div></dialog>
+  <dialog id="oops"><p></p><button data-close>好</button></dialog>
 </main>
 <script>(()=>{const DB="https://little-monster-cat-default-rtdb.firebaseio.com",D={},C={},require=n=>{n=n.split('/').pop();if(!C[n]){const m={exports:{}};C[n]=m;D[n](m,m.exports,require)}return C[n].exports};
+D['him.js']=m=>{m.exports={C:{"skin":"#f5d2b9","top":"#eab69d","shade":"#d98c7c","deep":"#bf6f6b","blush":"#ee6a60","line":"#5e2429","thin":"#8e3f41","lip":"#cf7468"}}};D['her.js']=m=>{m.exports={C:{"skin":"#ffeadb","top":"#fbd0bd","shade":"#f0a294","deep":"#dd8587","blush":"#fb7f78","line":"#7a2c40","thin":"#ad4f5a"}}};
 D['pen.js']=(module,exports,require)=>{// Anime pen, third version. Thin tapered coloured lines, cel shading, soft gradients.
 // Points are [x, y] or [x, y, 1] for a corner. Everything returns SVG strings.
 'use strict';
@@ -309,10 +370,89 @@ function kitten({ breath = 0, ear = 0, z = 0 } = {}) {
 module.exports = { kitten };
 
 };
-D['sync.js']=(module,exports,require)=>{// 兩支手機共用一隻小貓。資料放在 Firebase Realtime Database，用它的網址直接讀寫，不用別的套件。
-// 資料長這樣：{ lv: 0..10, ev: { m: 'up'|'down'|'eat', t: 時間, n: 這次的編號 }, fish: { 編號: 送的時間 } }
+D['arms.js']=(module,exports,require)=>{// Hands for episode 1: two hands round a phone (seen from its back), a V sign, a raised fist, a hand with a pointer. Forearms run out of the bottom of the frame, so no elbow is ever left hanging.
 'use strict';
-const MAX = 10, BOWL = 5, TS = { '.sv': 'timestamp' };
+const { curve, sides, ribbon, poly, ink, fill, shape, line, ell, clip, lg, blur, g, flip, mix } = require('../pen.js');
+const HIM = require('../him.js').C, HER = require('../her.js').C;
+const SKIN = { him: { C: HIM, fw: 14, gap: 28, nail: '#f9dfce', nl: '#c98a78' }, her: { C: HER, fw: 11.4, gap: 24.5, nail: '#ffd3d3', nl: '#d98792' } };
+const WK = () => require('../pen.js').weight();
+// a finger from its knuckle to its tip: closed shape plus the one line that runs up one side, round the tip and down the other
+function finger(c, hw, { taper = 0.16, from = 0.1 } = {}) {
+  const [L, R] = sides(c, t => hw * (1 - taper * t), 10), n = L.length, e = c[c.length - 1], a = Math.atan2(L[n - 1][1] - e[1], L[n - 1][0] - e[0]), r = Math.hypot(L[n - 1][0] - e[0], L[n - 1][1] - e[1]);
+  const cap = Array.from({ length: 11 }, (_, i) => [e[0] + r * Math.cos(a - Math.PI * i / 10), e[1] + r * 1.06 * Math.sin(a - Math.PI * i / 10)]), s = Math.floor(n * from), pick = q => q.filter((_, i) => i % 4 === 0 || i === q.length - 1);
+  const b = c[0], ab = Math.atan2(R[0][1] - b[1], R[0][0] - b[0]), base = Array.from({ length: 7 }, (_, i) => { const k = Math.PI * (i + 1) / 8, u = hw * Math.cos(k), v = hw * 0.35 * Math.sin(k); return [b[0] + u * Math.cos(ab) + v * Math.sin(ab), b[1] + u * Math.sin(ab) - v * Math.cos(ab)]; });
+  return { d: poly(L.concat(cap, R.slice().reverse(), base)), out: pick(L.slice(s)).concat(cap.slice(1, -1), pick(R.slice(s)).reverse()), L, R, dir: a - Math.PI / 2, e, r };
+}
+function drawFinger(S, c, hw, { nail = true, lo = 1, w = 2.3, crease = true, from = 0.1, taper } = {}) {
+  const f = finger(c, hw, { from, taper }), C = S.C, low = (lo > 0) === (f.L[4][1] > f.R[4][1]) ? f.L : f.R, hi = low === f.L ? f.R : f.L, n = f.L.length;
+  let s = fill(f.d, C.skin) + clip(f.d, ink(low.filter((_, i) => i % 4 === 0 || i === n - 1), hw * 1.35 / WK(), { color: C.shade, opacity: 0.62, taper: [0.55, 0.12] }));
+  if (nail) { const u = [Math.cos(f.dir), Math.sin(f.dir)], v = [-u[1], u[0]], P = (a, b) => [f.e[0] + u[0] * a * f.r + v[0] * b * f.r, f.e[1] + u[1] * a * f.r + v[1] * b * f.r], d = curve([P(-0.95, -0.5), P(-0.1, -0.62), P(0.66, -0.4), P(0.82, 0), P(0.66, 0.4), P(-0.1, 0.62), P(-0.95, 0.5), P(-1.12, 0)]); s += fill(d, S.nail) + line(d, 1.3, S.nl); }
+  if (crease) { const k = Math.round(n * 0.5), A = f.L[k], B = f.R[k], m = t => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]; s += ink([m(0.24), m(0.5), m(0.72)], 1.5, { color: C.thin, opacity: 0.8 }); }
+  return s + ink(f.out, w, { color: C.line, taper: [0.06, 0.06] });
+}
+// one hand on the phone's edge. k = 1: viewer's right. The whole outside of the hand and arm is a single line.
+function grip(who, k, { tap = 0, w = 64 } = {}) {
+  const S = SKIN[who], C = S.C, m = p => (k > 0 ? p : flip(p)), G = S.gap, her = who === 'her', X = w, bw = her ? 0.86 : 1;
+  const outer = [[X + 12, -26], [X + 36 * bw, -20], [X + 58 * bw, 10], [X + 68 * bw, 52], [X + 70 * bw, 98], [X + 82 * bw, 146], [X + 116, 224], [X + 170, 330]], inner = [[X + 16, G * 3 + 6], [X + 14, G * 3 + 26], [X + 22, G * 3 + 58], [X + 52, 210], [X + 96, 330]];
+  const palm = curve([...m(outer).map((q, i) => (i === 0 || i === outer.length - 1 ? [...q, 1] : q)), ...m(inner).reverse().map((q, i, a) => (i === 0 || i === a.length - 1 ? [...q, 1] : q))]);
+  let s = fill(palm, C.skin) + clip(palm, ink(m(outer.map(([x, y]) => [x - (k > 0 ? 2 : 6), y + 4])), k > 0 ? 34 : 15, { color: C.shade, opacity: 0.6, taper: [0.1, 0] }) + ink(m(inner), 26, { color: C.shade, opacity: 0.55, taper: [0, 0] }));
+  s += ink(m(outer), 2.5, { color: C.line, taper: [0.03, 0] }) + ink(m(inner), 2.5, { color: C.line, taper: [0.1, 0] });
+  for (let i = 0; i < 4; i++) {
+    const y = i * G, t = i === 0 ? tap : i === 1 ? -tap * 0.4 : 0, len = [0, 5, 2, -9][i];
+    s += drawFinger(S, m([[X + 29 * bw, y - 3], [X + 6, y - 12], [X - 26 - len * 0.6, y - 24 - t], [6 + (i === 3 ? 10 : 0) - len * 0.4, y - 29 - t * 1.5]]), S.fw, { from: 0.17 });
+  }
+  // knuckles
+  for (let i = 0; i < 4; i++) s += ink(m([[X + 31 * bw, i * G - 13], [X + 37 * bw, i * G - 5], [X + 33 * bw, i * G + 5]]), 1.6, { color: C.thin, opacity: 0.75, taper: [0.4, 0.4] });
+  return s;
+}
+const rr = (x, y, w, h, r) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
+const CASE = { him: { a: '#4b63b4', b: '#26326b', ln: '#141a3e', em: '#dfe7ff' }, her: { a: '#ffd2d9', b: '#e79db4', ln: '#7c3c55', em: '#2a2033' } };
+const sticker = who => (who === 'him' ? g(`<path d="M-27 8C-31 -12 -15 -23 1 -21C8 -29 25 -29 31 -18C39 -14 41 -3 39 4C38 12 45 14 46 5L51 7C51 21 38 23 33 14C31 10 30 6 28 4C27 10 22 12 18 10V23H7L6 12C1 14 -6 14 -10 12L-11 23H-22L-23 12C-26 12 -27 10 -27 8Z" fill="${CASE.him.em}"/>`, { x: 0, y: -72, s: 0.86 })
+  : g(shape([[-17, -8], [-19, -27, 1], [-7, -18], [7, -18], [19, -27, 1], [17, -8], [18, 6], [9, 16], [-9, 16], [-18, 6]], CASE.her.em) + ink([[-11, -1], [-7, 2], [-3, -1]], 2.6, { color: '#ffe08a' }) + ink([[3, -1], [7, 2], [11, -1]], 2.6, { color: '#ffe08a' }), { x: 0, y: -66, s: 1 }));
+// back of the phone with both hands. Centre of the phone = 0,0
+function holdPhone(who, { tapL = 0, tapR = 0, w = 64, h = 132, watch = who === 'her' } = {}) {
+  const K = CASE[who], d = rr(-w, -h, 2 * w, 2 * h, 20), [a, p] = lg([-w, -h, w, h], [[0, K.a], [0.55, K.a], [1, K.b]]), cam = rr(-w + 10, -h + 11, 42, 50, 12);
+  let s = a + fill(d, p) + clip(d, shape([[-w - 4, -h + 70, 1], [w + 4, -h - 30, 1], [w + 4, -h + 26, 1], [-w - 4, -h + 128, 1]], '#fff', 'opacity=".16"')) + line(d, 2.6, K.ln) + fill(cam, K.ln, 'opacity=".55"') + [[-w + 31, -h + 25], [-w + 31, -h + 47]].map(([x, y]) => fill(ell(x, y, 8.4), '#10122a') + fill(ell(x, y, 4.6), '#4a5aa0') + fill(ell(x - 2, y - 2.4, 1.8), '#fff')).join('') + sticker(who);
+  // shade the fingers throw on the case
+  s += clip(d, g([-1, 1].map(k => shape([[k * (w + 10), -34, 1], [k * 18, -52], [k * 2, -10], [k * 4, 40], [k * 22, 74], [k * (w + 10), 110, 1]], K.ln, 'opacity=".32"')).join(''), { y: 8 }));
+  s += grip(who, -1, { tap: tapL, w }) + grip(who, 1, { tap: tapR, w });
+  if (watch) { const x = -w - 66, y = 118; s += g(shape([[-32, -11, 1], [33, -14, 1], [34, 9, 1], [-31, 13, 1]], '#fbfaff') + line(curve([[-32, -11, 1], [33, -14, 1], [34, 9, 1], [-31, 13, 1]]), 1.9, '#3b3558') + fill(ell(0, -1, 15), '#fff') + line(ell(0, -1, 15), 2, '#3b3558') + ink([[0, -1], [0, -10]], 2, { color: '#3b3558' }) + ink([[0, -1], [6, 3]], 2, { color: '#3b3558' }), { x, y, rot: 16 }); }
+  return s;
+}
+// V sign, palm to the viewer, thumb on the viewer's left, wrist at 0,0, forearm down to y = len. Mirror it with a negative sx.
+function vsign(who, { len = 320, spread = 1 } = {}) {
+  const S = SKIN[who], C = S.C, u = who === 'her' ? 0.86 : 1, q = p => p.map(([x, y, c]) => (c ? [x * u, y, c] : [x * u, y])), w = S.fw * 1.02;
+  const L = q([[-30, 4], [-37, -26], [-41, -58], [-39, -92]]), R = q([[29, 4], [41, -20], [49, -46], [50, -74], [46, -92]]), arm = [q([[-30, 4], [-33, 70], [-42, 170], [-50, len]]), q([[29, 4], [33, 70], [42, 170], [48, len]])];
+  const body = curve([...arm[0].slice().reverse().map((p, i) => (i ? p : [...p, 1])), ...L.slice(1), ...q([[-18, -104], [4, -106], [28, -102]]), ...R.slice().reverse(), ...arm[1].slice(1).map((p, i, a) => (i === a.length - 1 ? [...p, 1] : p))]);
+  // the two straight fingers grow out of the palm behind the folded ones
+  let s = drawFinger(S, q([[-23, -86], [-29 - 5 * spread, -134], [-39 - 10 * spread, -196]]), w, { nail: false, from: 0.12, taper: 0.1 }) + drawFinger(S, q([[1, -88], [5 + 6 * spread, -140], [11 + 13 * spread, -208]]), w, { nail: false, from: 0.12, taper: 0.1 });
+  s += fill(body, C.skin) + clip(body, ink(q([[42, len], [34, 170], [26, 70], [23, 10], [36, -30], [42, -66]]), 26, { color: C.shade, opacity: 0.6, taper: [0, 0.4] }));
+  s += ink([...arm[0].slice().reverse(), ...L.slice(1)], 2.5, { color: C.line, taper: [0, 0.03] }) + ink([...arm[1].slice().reverse(), ...R.slice(1, 4)], 2.5, { color: C.line, taper: [0, 0.1] }) + ink(q([[-14.5, -103], [-12, -99], [-9, -103]]), 2.2, { color: C.line, taper: [0.1, 0.1] });
+  // ring and little finger folded down: we see the backs of two short segments, tips tucked under the thumb
+  s += drawFinger(S, q([[37.5, -46], [38.5, -64], [38, -83]]), w * 0.86, { nail: false, crease: false, from: 0.02, taper: 0.02 }) + drawFinger(S, q([[17.5, -46], [18, -70], [17, -95]]), w * 0.94, { nail: false, crease: false, from: 0.02, taper: 0.02 });
+  s += ink(q([[10, -77], [17, -74], [25, -77]]), 1.5, { color: C.thin, opacity: 0.75 }) + ink(q([[32, -67], [38, -64.5], [45, -67]]), 1.5, { color: C.thin, opacity: 0.75 });
+  const th = q([[-20, -10], [-13, -34], [6, -48], [30, -52]]); s += g(drawFinger(S, th, w * 1.06, { nail: false, crease: false, from: 0.9 }).replace(new RegExp(C.skin, 'g'), C.shade), { x: 1, y: 6, op: 0.55 }) + drawFinger(S, th, w * 1.06, { nail: true, from: 0.16, crease: false });
+  return s + ink(q([[-27, 5], [-2, 9], [22, 4]]), 1.5, { color: C.thin, opacity: 0.7 });
+}
+// right hand round a pointer, knuckles to the viewer, stick runs from the fist up and to the right. Fist centre 0,0
+function pointer(who, { len = 330, ang = -58, arm = 360 } = {}) {
+  const S = SKIN[who], C = S.C, a = ang * Math.PI / 180, end = [Math.cos(a) * len, Math.sin(a) * len], back = [-Math.cos(a) * 62, -Math.sin(a) * 62];
+  const o = [[-31, -14], [-33, 12], [-24, 40], [-22, 90], [-26, 190], [-34, arm]], n = [[30, 2], [31, 24], [22, 44], [24, 90], [32, 190], [40, arm]], d = curve([...o.map((p, i) => (i === o.length - 1 ? [...p, 1] : p)), ...n.slice().reverse().map((p, i) => (i ? p : [...p, 1])), [22, -24], [-8, -32]]);
+  let s = ink([back, end], 7.5, { color: '#5a3b2a', taper: [0, 0] }) + ink([back, end], 4.4, { color: '#c89468', taper: [0, 0] }) + fill(ell(end[0], end[1], 7.5), '#ff6f8e') + line(ell(end[0], end[1], 7.5), 2, '#8a2f4a');
+  s += fill(d, C.skin) + clip(d, ink(n.map(([x, y]) => [x - 4, y]), 22, { color: C.shade, opacity: 0.6, taper: [0.2, 0] })) + ink(o, 2.5, { color: C.line, taper: [0.05, 0] }) + ink(n, 2.5, { color: C.line, taper: [0.05, 0] });
+  for (let i = 0; i < 4; i++) s += drawFinger(S, [[-19 + i * 0.6, -21 + i * 15], [2, -28 + i * 14.4], [25 - i * 1.6, -19 + i * 13.6]], 9.4 - i * 0.5, { nail: false, crease: false, from: 0.02, taper: 0.05 });
+  return s + drawFinger(S, [[-18, 10], [-13, -16], [4, -38]], 9.4, { from: 0.26 });
+}
+module.exports = { holdPhone, grip, vsign, pointer, drawFinger, finger, SKIN, rr };
+
+};
+D['sync.js']=(module,exports,require)=>{// 兩支手機共用一隻小貓。資料放在 Firebase Realtime Database，用它的網址直接讀寫，不用別的套件。
+// 資料長這樣：{ lv: 0..10, ev: { m: 'up'|'down'|'eat', t: 時間, n: 這次的編號 }, fish: { 編號: 送的時間 },
+//   note: { 魚的編號: { s: 紙條, t: 時間 } }（魚還在＝還沒看，魚被吃了＝看過了）, want: { w: 她想要什麼, t: 時間 },
+//   pet: { her|him: 最近一次按住小貓的時間 }, sky: { her|him: { n: 照片編號, t: 時間, z: 拍的人那邊的時差，幾分鐘 } } }
+// 照片本身很大，另外放在 /skies/鑰匙/her|him：{ n, p }，每人只留最新一張
+'use strict';
+const MAX = 10, BOWL = 5, LONG = 60, WANTS = ['hug', 'talk', 'quiet'], TS = { '.sv': 'timestamp' }, JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/;
 const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const clone = v => (v == null ? v : JSON.parse(JSON.stringify(v)));
 // 把 { 'fish/abc': null, lv: 3 } 這種修改套進資料
@@ -327,15 +467,36 @@ function apply(tree, patch, now) {
   return out;
 }
 const stamp = (v, now) => (v && typeof v === 'object' ? ('.sv' in v ? now : Object.fromEntries(Object.entries(v).map(([k, q]) => [k, stamp(q, now)]))) : v);
-const tidy = d => ({ lv: Number.isFinite(d && d.lv) ? Math.max(0, Math.min(MAX, Math.round(d.lv))) : 1, ev: (d && d.ev && d.ev.n && d.ev) || null, fish: Object.entries((d && d.fish) || {}).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).map(([k, t]) => ({ id: k, t })) });
+const old = (a, b) => a.t - b.t || (a.id < b.id ? -1 : 1);
+function tidy(d) {
+  d = d || {}; const f = d.fish || {}, ok = n => n && typeof n.s === 'string' && n.s, note = d.note || {}, want = d.want && WANTS.includes(d.want.w) ? d.want : null;
+  return {
+    lv: Number.isFinite(d.lv) ? Math.max(0, Math.min(MAX, Math.round(d.lv))) : 1, ev: (d.ev && d.ev.n && d.ev) || null, want, sky: Object.fromEntries(Object.entries(d.sky || {}).filter(([, k]) => k && k.n)),
+    fish: Object.entries(f).map(([id, t]) => (ok(note[id]) ? { id, t, s: note[id].s } : { id, t })).sort(old),
+    notes: Object.entries(note).filter(([id, n]) => ok(n) && !(id in f)).map(([id, n]) => ({ id, t: n.t, s: n.s })).sort(old).reverse(),
+  };
+}
 
-function connect({ db, key, store, onChange, onNet, fetch: F = fetch, ES = EventSource, wait = ms => new Promise(r => setTimeout(r, ms)), now = Date.now }) {
+function connect({ db, key, me = 'her', store, petMs = 2000, nearMs = 5000, onChange, onNet, fetch: F = fetch, ES = EventSource, wait = ms => new Promise(r => setTimeout(r, ms)), now = Date.now }) {
   const url = `${db.replace(/\/+$/, '')}/cats/${key}.json`;
-  let srv = store.get('srv'), out = store.get('out') || {}, going = null, es = null, beat = 0, heard = false, closed = false, tries = 0;
+  let srv = store.get('srv'), out = store.get('out') || {}, going = null, es = null, beat = 0, heard = false, other = me === 'him' ? 'her' : 'him', theirs, theirsAt = 0, closed = false, tries = 0;
   const view = () => tidy(apply(apply(srv, going || {}, now()), out, now()));
   const keep = () => { store.set('srv', srv); store.set('out', { ...going, ...out }); };
-  const tell = () => { keep(); onChange(view(), { heard }); };
+  const tell = () => { keep(); onChange(view(), { heard }); look(); };
   const net = s => onNet && onNet(s);
+  const album = { her: store.get('sky:her'), him: store.get('sky:him') }, loading = {};
+  async function sky(who, method, body) {
+    const c = new AbortController(), timer = setTimeout(() => c.abort(), 40000);
+    try { const r = await F(`${db.replace(/\/+$/, '')}/skies/${key}/${who}.json`, { method, signal: c.signal, ...(body ? { body: JSON.stringify(body) } : {}) }); if (!r.ok) throw Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(timer); }
+  }
+  // 照片換新的了，才去下載一次
+  function look() {
+    if (!heard || closed) return; const s = view().sky;
+    for (const who of ['her', 'him']) {
+      const n = s[who] && s[who].n; if (!n || loading[who] === n || (album[who] && album[who].n === n)) continue;
+      loading[who] = n; sky(who, 'GET').then(q => { if (!q || q.n !== n || !JPEG.test(q.p)) return; album[who] = q; store.set('sky:' + who, q); onChange(view(), { heard }); }, () => setTimeout(() => { loading[who] = null; look(); }, 4000));
+    }
+  }
   async function push() {
     if (going || closed) return;
     while (Object.keys(out).length && !closed) {
@@ -353,41 +514,58 @@ function connect({ db, key, store, onChange, onNet, fetch: F = fetch, ES = Event
   }
   function listen() {
     if (closed) return; if (es) es.close();
-    const me = es = new ES(url); beat = now();
-    const on = (name, f) => me.addEventListener(name, e => { if (me !== es) return; beat = now(); f(e); });
+    const line = es = new ES(url); beat = now();
+    const on = (name, f) => line.addEventListener(name, e => { if (line !== es) return; beat = now(); f(e); });
     const got = kind => e => {
       const { path, data } = JSON.parse(e.data), base = path.replace(/^\/|\/$/g, '');
       if (kind === 'put') srv = apply(srv, { [base]: data }, now());
       else srv = apply(srv, Object.fromEntries(Object.entries(data || {}).map(([k, v]) => [base ? base + '/' + k : k, v])), now());
+      // 對方有沒有在摸：只相信「剛剛變了」。剛打開時看到的可能是很久以前留下來的
+      const p = srv.pet ? srv.pet[other] : undefined; if (p !== theirs) { theirs = p; theirsAt = heard && p ? now() : 0; }
       heard = true; net('ok'); tell();
     };
-    on('put', got('put')); on('patch', got('patch')); on('keep-alive', () => net('ok')); on('cancel', () => { me.close(); net('denied'); });
+    on('put', got('put')); on('patch', got('patch')); on('keep-alive', () => net('ok')); on('cancel', () => { line.close(); net('denied'); });
     // 瀏覽器不會說為什麼斷線：自己問一次，分清楚是沒網路，還是鑰匙不對
-    me.onerror = async () => { if (me !== es || closed) return; const code = await F(url).then(r => r.status, () => 0); if (me !== es || closed) return; if (code === 401 || code === 403) { me.close(); net('denied'); } else net('offline'); };
+    line.onerror = async () => { if (line !== es || closed) return; const code = await F(url).then(r => r.status, () => 0); if (line !== es || closed) return; if (code === 401 || code === 403) { line.close(); net('denied'); } else net('offline'); };
   }
   // 手機睡著再醒來，連線常常已經斷了：重新接一次
   const wake = () => { if (now() - beat > 45000 || !es || es.readyState === 2) listen(); push(); };
   const timer = setInterval(() => { if (now() - beat > 75000 || (es && es.readyState === 2)) listen(); }, 15000); if (timer.unref) timer.unref();
   const change = p => { out = { ...out, ...p }; tell(); push(); };
   const ev = m => ({ m, t: TS, n: id() }), gone = fish => Object.fromEntries(fish.map(f => ['fish/' + f.id, null]));
+  // 摸摸只算現在，不排隊、不補送。按著的時候每隔一下說一次「還在」
+  let touching = false, said = false, saidAt = 0, saying = false;
+  async function pat() {
+    if (saying) return; saying = true;
+    while (!closed && (touching !== said || (touching && now() - saidAt >= petMs))) {
+      const on = touching; try { await F(url, { method: 'PATCH', body: JSON.stringify({ ['pet/' + me]: on ? TS : null }), keepalive: true }); } catch { } said = on; saidAt = now();
+    }
+    saying = false;
+  }
+  const patting = setInterval(() => { if (touching) pat(); }, petMs / 2); if (patting.unref) patting.unref();
   listen(); push();
   return {
     view, wake, busy: () => !!going || Object.keys(out).length > 0,
-    mood(up) { const v = view(), e = ev(up ? 'up' : 'down'); change({ lv: Math.max(0, Math.min(MAX, v.lv + (up ? 1 : -1))), ev: e }); return e.n; },
+    mood(up) { const v = view(), e = ev(up ? 'up' : 'down'); change({ lv: Math.max(0, Math.min(MAX, v.lv + (up ? 1 : -1))), ev: e, ...(up ? {} : { want: null }) }); return e.n; },
+    wish(w) { change({ want: WANTS.includes(w) ? { w, t: TS } : null }); },
+    pet(on) { touching = !!on; pat(); }, near: () => theirsAt > 0 && now() - theirsAt < nearMs,
+    photo(who) { const m = view().sky[who], q = album[who]; return m && q && q.n === m.n ? q.p : null; },
+    async sendSky(p) { if (!JPEG.test(p)) throw Error('不是照片'); const q = { n: id(), p }; await sky(me, 'PUT', q); album[me] = q; store.set('sky:' + me, q); change({ ['sky/' + me]: { n: q.n, t: TS, z: -new Date().getTimezoneOffset() } }); },
+    async dropSky() { await sky(me, 'DELETE'); album[me] = null; store.set('sky:' + me, null); change({ ['sky/' + me]: null }); },
     eat() { const v = view(), f = v.fish[0]; if (!f) return null; const e = ev('eat'); change({ lv: Math.max(0, v.lv - 1), ev: e, ['fish/' + f.id]: null }); return e.n; },
     // 清空盆子的兩種方法：她一次餵完（小貓縮小同樣的條數），或他全部收回來（小貓不變）。只動現在看得到的魚，剛送到的不會被誤刪
     eatAll() { const v = view(); if (!v.fish.length) return null; const e = ev('eat'); change({ lv: Math.max(0, v.lv - v.fish.length), ev: e, ...gone(v.fish) }); return e.n; },
-    takeBack() { const f = view().fish; if (f.length) change(gone(f)); return f.length; },
-    feed() { if (view().fish.length >= BOWL) return null; const k = id(); change({ ['fish/' + k]: TS }); return k; },
-    close() { closed = true; clearInterval(timer); if (es) es.close(); },
+    takeBack() { const f = view().fish; if (f.length) change({ ...gone(f), ...Object.fromEntries(f.filter(q => q.s).map(q => ['note/' + q.id, null])) }); return f.length; },
+    feed(text) { if (view().fish.length >= BOWL) return null; const k = id(), s = String(text || '').trim().slice(0, LONG); change({ ['fish/' + k]: TS, ...(s ? { ['note/' + k]: { s, t: TS } } : {}) }); return k; },
+    close() { closed = true; clearInterval(timer); clearInterval(patting); if (es) es.close(); },
   };
 }
-module.exports = { connect, apply, tidy, MAX, BOWL };
+module.exports = { connect, apply, tidy, MAX, BOWL, LONG };
 
 };
 D['draw.js']=(module,exports,require)=>{// 小貓的畫法。長相全部來自動畫（製作/src3），這裡只決定每一種大小的表情。
 'use strict';
-const P = require('pen.js'), C4 = require('cat4.js'), C3 = require('cat3.js');
+const P = require('pen.js'), C4 = require('cat4.js'), C3 = require('cat3.js'), { drawFinger, SKIN } = require('arms.js');
 const { curve, ink, fill, shape, line, ell, clip, lg, g, blur, rg } = P;
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), W = 1080;
 // ---- 角、翅膀、虎牙：聖誕特集「她心裡的小怪獸」那一鏡的畫法
@@ -405,23 +583,38 @@ function puff(x, y, u, s, c, c2) {
 }
 const word = (s, x, y, size, k, op) => `<g transform="translate(${x} ${y}) rotate(-6) scale(${k.toFixed(3)})" opacity="${op.toFixed(2)}" font-weight="900" font-size="${size}" text-anchor="middle"><text y="${size * 0.36}" fill="#ffb02e" stroke="#4a2a8a" stroke-width="${size * 0.2}" paint-order="stroke" stroke-linejoin="round">${s}</text></g>`;
 
+// 摸小貓的手：手指、膚色、她的白手錶都用動畫的。指尖附近是原點，手臂往左邊伸出畫面；他的手是左右相反
+function hand(who) {
+  const S = SKIN[who], C = S.C, b = who === 'her' ? 0.86 : 1, q = p => p.map(([x, y, c]) => (c ? [x, y * b, c] : [x, y * b]));
+  const up = q([[-900, -74], [-420, -52], [-190, -31], [-140, -33], [-92, -42], [-52, -41]]), lo = q([[-60, 40], [-100, 44], [-142, 33], [-190, 29], [-420, 48], [-900, 70]]);
+  let s = drawFinger(S, q([[-122, 24], [-84, 58], [-36, 66]]), S.fw * 0.98, { from: 0.3, crease: false });
+  for (const i of [3, 0, 2, 1]) { const y = [-28, -9.5, 9.5, 27][i], L = [64, 80, 75, 54][i]; s += drawFinger(S, q([[-62, y], [-62 + L * 0.62, y * 1.04 + 1], [-62 + L * 1.25, y * 0.96 + 12]]), S.fw * 0.98, { from: 0.16 }); }
+  const d = curve([[...up[0], 1], ...up.slice(1), ...q([[-44, -20], [-42, 4], [-46, 28]]), ...lo.slice(0, -1), [...lo[lo.length - 1], 1]]);
+  s += fill(d, C.skin) + clip(d, ink(lo.map(([x, y]) => [x, y - 3]), 26, { color: C.shade, opacity: 0.55, taper: [0.2, 0] })) + ink(up, 2.6, { color: C.line, taper: [0, 0.1] }) + ink(lo, 2.6, { color: C.line, taper: [0.1, 0] });
+  for (const y of [-28, -9.5, 9.5, 27]) s += ink(q([[-58, y - 6], [-53, y], [-58, y + 6]]), 1.7, { color: C.thin, opacity: 0.75, taper: [0.4, 0.4] });
+  if (who === 'her') s += g(shape([[-15, -30, 1], [15, -30, 1], [15, 29, 1], [-15, 29, 1]], '#fbfaff') + line(curve([[-15, -30, 1], [15, -30, 1], [15, 29, 1], [-15, 29, 1]]), 2.2, '#3b3558') + fill(ell(0, -2, 22), '#fff') + line(ell(0, -2, 22), 2.4, '#3b3558') + ink([[0, -2], [0, -15]], 2.4, { color: '#3b3558' }) + ink([[0, -2], [9, 3]], 2.4, { color: '#3b3558' }), { x: -218, y: 0 });
+  return s;
+}
 // 裝魚的藍水盆和魚：第 2 集「道歉」那一鏡。原點在盆口中間，寬 620
 const fish = (x, y, s, rot, c = '#8fd3ff') => g(shape([[-46, 0], [-20, -20], [20, -18], [48, 0], [20, 18], [-20, 20]], c) + shape([[-40, 0, 1], [-78, -22, 1], [-68, 0], [-78, 22, 1]], c) + ink([[-46, 0], [-20, -20], [20, -18], [48, 0], [20, 18], [-20, 20], [-46, 0]], 3.4, { color: '#2a5a8a', taper: [0, 0] }) + ink([[-40, 0], [-78, -22, 1], [-68, 0], [-78, 22, 1], [-40, 0]], 3.4, { color: '#2a5a8a', taper: [0, 0] }) + fill(ell(26, -4, 6), '#17305a') + ink([[2, -12], [-4, 0], [2, 12]], 3, { color: '#2a5a8a', taper: [0.3, 0.3] }) + ink([[-18, -10], [4, -14], [22, -11]], 4, { color: '#fff', opacity: 0.8, taper: [0.4, 0.4] }), { x, y, s, rot });
 const FISH = ['#8fd3ff', '#ffc27a', '#9fe0c4', '#ffb0bd'];
-function tub(n) {
+// 魚身上綁一張小紙條
+const tie = (x, y, q, r) => g(shape([[-17, -13, 1], [17, -13, 1], [17, 13, 1], [-17, 13, 1]], '#fffdf4') + line(curve([[-17, -13, 1], [17, -13, 1], [17, 13, 1], [-17, 13, 1]]), 2.6, '#a8623f') + heart(0, 0, 0.55, '#ff4d76'), { x: x + 8, y: y - 8, s: q, rot: r - 8 });
+function tub(n, note = []) {
   const rim = ell(0, 0, 310, 74), bw = curve([[-306, 6, 1], [-272, 150], [-226, 218], [0, 250], [226, 218], [272, 150], [306, 6, 1]]), [a, p] = lg([-300, 0, 300, 240], [[0, '#6fc0ff'], [0.45, '#2f86e6'], [1, '#1c4fa8']]);
   let s = a + fill(bw, p) + clip(bw, [70, 130, 186].map(y => `<path d="M-310 ${y - 40}Q0 ${y + 36} 310 ${y - 40}" stroke="#1c4fa8" stroke-width="5" fill="none" opacity=".45"/>`).join('') + ink([[-262, 40], [-236, 140], [-196, 200]], 16, { color: '#c4e6ff', opacity: 0.75, taper: [0.3, 0.5] })) + line(bw, 4, '#173a78') + fill(rim, '#1c4fa8') + line(rim, 5, '#173a78');
   const wt = ell(0, 8, 280, 56); s += clip(wt, fill(wt, '#8fdcf5') + fill(ell(-60, 0, 150, 22), '#c9f3ff', 'opacity=".8"'));
-  s += clip('M-300 -200H300V14A280 56 0 0 1 -280 14Z', [[-6, -14, 1.5, -10], [-150, -6, 1.4, 16], [146, -10, 1.4, -18], [-78, 18, 1.35, 8], [80, 18, 1.35, -6]].slice(0, n).map(([x, y, q, r], i) => fish(x, y, q, r, FISH[i % 4])).join(''));
+  s += clip('M-300 -200H300V14A280 56 0 0 1 -280 14Z', [[-6, -14, 1.5, -10], [-150, -6, 1.4, 16], [146, -10, 1.4, -18], [-78, 18, 1.35, 8], [80, 18, 1.35, -6]].slice(0, n).map(([x, y, q, r], i) => fish(x, y, q, r, FISH[i % 4]) + (note[i] ? tie(x, y, q, r) : '')).join(''));
   return s + `<path d="M-310 0A310 74 0 0 0 310 0" stroke="#8fd0ff" stroke-width="13" fill="none"/><path d="M-310 0A310 74 0 0 0 310 0" stroke="#173a78" stroke-width="3" fill="none" transform="translate(0 8)"/>`;
 }
 const prefix = (s, k) => s.replace(/(id="|url\(#)/g, `$1${k}`);
-const tubSvg = n => { P.resetIds(); return prefix(tub(n), 'tub'); };
+const tubSvg = (n, note) => { P.resetIds(); return prefix(tub(n, note), 'tub'); };
 // 粉紅心房，上面一排小燈泡
-function room(H, f) {
+// wall：後面是對方拍的天空，就不畫粉紅的牆
+function room(H, f, wall) {
   P.resetIds();
   const [d, p] = rg([540, f - 420, 1300], [[0, '#fff1ee'], [0.45, '#ffc3cf'], [1, '#e8718f']]);
-  let s = d + `<rect width="${W}" height="${H}" fill="${p}"/>` + HEART(540, f - 460, 6.4, '#ffffff', 0.28) + HEART(540, f - 460, 5.7, '#fff6ec', 0.75);
+  let s = (wall ? '' : d + `<rect width="${W}" height="${H}" fill="${p}"/>`) + HEART(540, f - 460, 6.4, '#ffffff', 0.28) + HEART(540, f - 460, 5.7, '#fff6ec', wall ? 0.62 : 0.75);
   const w = Array.from({ length: 13 }, (_, i) => [i * 92 - 12, 14 + 34 * Math.abs(Math.sin(i / 12 * Math.PI * 2))]); s += ink(w, 5, { color: '#2d2a5c', taper: [0, 0] }) + w.map(([x, y], i) => { const c = ['#ffd27a', '#ff8aa5', '#8fe3b0', '#8fc8ff'][i % 4], [a, q] = rg([x, y + 24, 66], [[0, c, 0.95], [1, c, 0]]); return a + fill(ell(x, y + 24, 66), q) + fill(ell(x, y + 22, 13), '#fffbe6'); }).join('');
   s += fill(ell(540, f + 620, 1150, 640), '#f08aa3') + fill(ell(540, f + 640, 1090, 640), '#f7a3b6') + cushion(540, f, 1.35);
   return prefix(s, 'bg');
@@ -435,7 +628,7 @@ const LV = [
 const kind = n => (n === 0 ? 'ball' : n < 6 ? 'kitten' : 'monster');
 // 一隻活的小貓：給牠大小和發生的事，每一格畫一次
 function Cat(svg, still) {
-  let H = 2000, floor = 1400, from = [540, 1700], lv = 1, size = LV[1].s, vel = 0, act = null, swap = null, hearts = [], cry = null, meal = [], last = 0, blinkAt = 2;
+  let H = 2000, floor = 1400, from = [540, 1700], lv = 1, size = LV[1].s, vel = 0, act = null, swap = null, hearts = [], cry = null, meal = [], last = 0, blinkAt = 2, reach = { her: 0, him: 0 }, on = {}, purr = 0, puffAt = 0;
   const EAT = 0.62;
   function go(n, how, t) {
     const old = lv, L = LV[n]; lv = n; act = { up: how === 'up', t };
@@ -450,86 +643,158 @@ function Cat(svg, still) {
     set(n) { lv = n; size = LV[n].s; vel = 0; act = swap = cry = null; hearts = []; meal = []; },
     // 送魚和吃魚都是先看到魚飛過去；吃的時候，魚到嘴邊才變小
     mood(n, how, t, k = 1) { if (how === 'eat') meal.push({ t, n, k: Math.min(5, k), c: meal.length }); else go(n, how, t); },
-    busy: () => meal.length > 0,
+    busy: () => meal.length > 0, touch(o) { on = o; },
     draw(t) {
       P.resetIds();
       while (meal.length && t - meal[0].t > EAT) go(meal.shift().n, 'eat', t);
       const L = LV[lv], dt = Math.min(0.05, Math.max(0, t - last)); last = t;
       vel += ((L.s - size) * 130 - vel * 11) * dt; size += vel * dt; if (still) { size = L.s; vel = 0; }
       if (t > blinkAt + 0.16) blinkAt = t + 1.8 + 2.6 * Math.random();
-      const blink = t > blinkAt ? 0.05 : 1, a = act ? t - act.t : 9, wait = meal.length ? cl((t - meal[0].t) / EAT) : 0, happy = !wait && act && !act.up && a < 1.5, mad = act && act.up && a < 0.75, br = still ? 0 : Math.sin(t * 2.2), hop = happy && !still ? 46 * Math.abs(Math.sin(a * 7)) * (1 - a / 1.5) : 0;
+      for (const w of ['her', 'him']) reach[w] = still ? +!!on[w] : cl(reach[w] + (on[w] ? dt / 0.28 : -dt / 0.34));
+      const both = on.her && on.him && reach.her > 0.8 && reach.him > 0.8, pet = Math.max(reach.her, reach.him) > 0.6; purr = both ? purr + dt : 0;
+      if (both && t > puffAt) { puffAt = t + 0.34; const i = Math.floor(t / 0.34); hearts.push({ x: 540 + [-250, 280, -380, 120, 390, -90][i % 6], t, k: 3 + 0.7 * (i % 4), c: ['#ff6f8e', '#ff4d76', '#ffa3b8'][i % 3] }); if (!cry && purr > 0.3) cry = { s: ['呼嚕～', '呼嚕呼嚕～'][i % 2], t, purr: 1 }; }
+      const blink = t > blinkAt ? 0.05 : 1, a = act ? t - act.t : 9, wait = meal.length ? cl((t - meal[0].t) / EAT) : 0, joy = !wait && act && !act.up && a < 1.5, happy = joy || (both && !wait), mad = act && act.up && a < 0.75, br = still ? 0 : Math.sin(t * 2.2), hop = joy && !still ? 46 * Math.abs(Math.sin(a * 7)) * (1 - a / 1.5) : 0;
       const shake = mad && lv >= 8 && !still ? 16 * (1 - a / 0.75) : 0, y0 = floor - 36; let s = '', top = 0;
       if (kind(lv) === 'ball') { s += g(C3.kitten({ breath: br, z: still ? 0.4 : t * 0.35 }), { x: 540, y: y0 - 82 * size, s: size }); top = y0 - 420; }
       else if (kind(lv) === 'kitten') {
-        const e = { ...L.e, open: L.e.open * blink }; if (happy) e.happy = 1; if (mad) { e.open = 0.95; e.big = 0.55; e.slant = Math.max(0.6, L.e.slant || 0); } if (wait) { e.open = 1; e.big = 0.95; e.slant = 0; }
-        s += g(mini(t, { e, mouth: mad || wait ? 'open' : happy ? 'cat' : L.m, breath: br, tail: still ? 0 : Math.sin(t * (2.4 + lv)), flap: still ? 0 : mad || happy ? 22 : 3 + lv, roll: mad ? -5 : still ? 0 : 3 * Math.sin(t * 1.7), blush: 1.1, ear: mad ? 1 : 0 }), { x: 540, y: y0 - hop, s: size }); top = y0 - 560 * size;
+        const e = { ...L.e, open: L.e.open * blink }; if (happy) e.happy = 1; else if (pet && !mad) { e.open = Math.min(e.open, 0.62); e.slant = 0; } if (mad) { e.open = 0.95; e.big = 0.55; e.slant = Math.max(0.6, L.e.slant || 0); } if (wait) { e.open = 1; e.big = 0.95; e.slant = 0; }
+        s += g(mini(t, { e, mouth: mad || wait ? 'open' : happy ? 'cat' : L.m, breath: br, tail: still ? 0 : Math.sin(t * (2.4 + lv)), flap: still ? 0 : mad || joy ? 22 : 3 + lv, roll: mad ? -5 : still ? 0 : both ? 7 * Math.sin(t * 2.6) : 3 * Math.sin(t * 1.7), blush: 1.1, ear: mad ? 1 : 0 }), { x: 540, y: y0 - hop, s: size }); top = y0 - 560 * size;
       } else {
-        const full = lv === 10, open = wait ? 0.55 * Math.sin(Math.PI / 2 * cl(wait * 1.6)) : full ? (happy ? 0 : 0.82 + 0.1 * br + (mad ? 0.12 : 0)) : mad && lv >= 8 ? 0.5 * Math.sin(Math.PI * cl(a / 0.75)) : 0, yy = monY(y0);
+        const full = lv === 10, open = both && !wait ? 0 : wait ? 0.55 * Math.sin(Math.PI / 2 * cl(wait * 1.6)) : full ? (happy ? 0 : 0.82 + 0.1 * br + (mad ? 0.12 : 0)) : mad && lv >= 8 ? 0.5 * Math.sin(Math.PI * cl(a / 0.75)) : 0, yy = monY(y0);
         s += (full ? '' : blur(fill(ell(540, y0 + 10, 820 * size, 60 * size), '#1a0f3c', 'opacity=".4"'), 16)) + g(C4.monster({ open, eyes: happy ? 1 : blink, happy: happy ? 1 : 0, cheeks: happy ? 0.7 : 0, chew: happy ? 0.7 * Math.sin(t * 13) : 0, look: [0, still ? 0 : 6 * Math.sin(t)], glow: 1.1 }), { x: 540, y: yy, sx: size * (1 - 0.006 * br), sy: size * (1 + 0.012 * br) }); top = Math.max(430, yy - 1060 * size);
       }
+      // 手放在頭的兩邊，一直輕輕摸
+      const K = kind(lv), hx = K === 'ball' ? 150 : K === 'kitten' ? 104 * size : Math.min(360, 600 * size), hy = K === 'ball' ? y0 - 300 : K === 'kitten' ? y0 - hop - 418 * size : Math.max(top + 215, monY(y0) - 790 * size), hs = K === 'monster' ? 1.7 : K === 'ball' ? 1.35 : 0.95 + 0.25 * size;
+      for (const [w, k] of [['her', -1], ['him', 1]]) if (reach[w] > 0) { const u = reach[w], e = 1 - (1 - u) ** 3, m = still ? 0 : Math.sin(t * 5 + (k > 0 ? 1.4 : 0)); s += g(hand(w), { x: 540 + k * (hx + 760 * (1 - e) + 16 * m), y: hy - 300 * (1 - e) - 5 * m, sx: -k * hs, sy: hs, rot: 30 + 4 * m }); }
       if (swap) { const u = (t - swap.t) / 0.6; if (u < 1) s += puff(540, y0 - 420, 0.12 + 0.88 * u, 2.5, '#d9ccf5', '#8d78c0'); else swap = null; }
       hearts = hearts.filter(h => t - h.t < 1.7); for (const h of hearts) { const u = (t - h.t) / 1.7; if (u > 0) s += heart(h.x + 24 * Math.sin(u * 7 + h.x), floor - 330 - 760 * u, h.k * Math.min(1, u * 7), h.c, 14 * Math.sin(u * 9 + h.k), 1 - u ** 3); }
       if (meal.length) { for (let i = meal[0].k - 1; i >= 0; i--) { const u = wait - i * 0.09; if (u <= 0) continue; const x = from[0] + (540 - from[0]) * u, y = from[1] + (mouthY() - from[1]) * u - (260 + 70 * i) * Math.sin(Math.PI * u); s += fish(x, y, 1.9 * (1 - 0.35 * u), -60 + 100 * u, FISH[(meal[0].c + i) % 4]); } }
-      if (cry) { const u = t - cry.t, life = cry.big ? 1.7 : 1.3; if (u < life) { const q = cl(u / 0.2), k = q < 1 ? q * (1 + 0.9 * (1 - q)) : 1; s += word(cry.s, 540 + (kind(lv) === 'monster' ? 0 : 150), lv === 10 ? H * 0.66 : Math.max(cry.big ? 520 : 470, top - 40), cry.big ? 230 : 170, k * (cry.big && !still ? 1 + 0.04 * Math.sin(t * 40) : 1), cl((life - u) / 0.25)); } else cry = null; }
+      if (cry) { const u = t - cry.t, life = cry.big ? 1.7 : 1.3; if (u < life) { const q = cl(u / 0.2), k = q < 1 ? q * (1 + 0.9 * (1 - q)) : 1; s += word(cry.s, 540 + (kind(lv) === 'monster' || cry.purr ? 0 : 150), lv === 10 ? H * 0.66 : cry.purr ? Math.max(560, hy - 330) : Math.max(cry.big ? 520 : 470, top - 40), cry.big ? 230 : 170, k * (cry.big && !still ? 1 + 0.04 * Math.sin(t * 40) : 1), cl((life - u) / 0.25)); } else cry = null; }
       svg.innerHTML = `<g transform="translate(${(shake * Math.sin(t * 70)).toFixed(1)} ${(shake * Math.cos(t * 61)).toFixed(1)})">${s}</g>`;
     },
   };
 }
-module.exports = { Cat, room, tubSvg, fish, W, mini, g };
+module.exports = { Cat, room, tubSvg, fish, W, mini, g, hand };
 
 };
-// 畫面：她的手機（不開心、開心、餵牠吃）和他的手機（送一條魚）
+// 畫面：她的手機（不開心、開心、餵魚、說想要什麼）和他的手機（送魚、藏紙條）。兩邊都能摸小貓、拍天空
 'use strict';
-const { connect, BOWL } = require('sync.js'), { Cat, room, tubSvg, W } = require('draw.js');
+const { connect, BOWL, LONG } = require('sync.js'), { Cat, room, tubSvg, W } = require('draw.js');
 const $ = q => document.querySelector(q), now = () => performance.now() / 1000;
 // 記住鑰匙：之後在同一個瀏覽器打開沒帶鑰匙的網址，也找得到小貓
 let hash = location.hash.slice(1); try { if (hash.includes('k=')) localStorage.setItem('cat:link', hash); else if ((hash = localStorage.getItem('cat:link') || '')) history.replaceState(null, '', '#' + hash); } catch { }
 const q = new URLSearchParams(hash), key = q.get('k') || '', him = q.get('me') === 'him', ok = key.length >= 24 && !/[.#$[\]/]/.test(key) && ['her', 'him'].includes(q.get('me'));
+const me = him ? 'him' : 'her', you = him ? 'her' : 'him', TA = him ? '她' : '他', I = him ? '你' : '妳';
 const SAY = ['縮成一球，睡著了', '跟馬克杯一樣大', '跟枕頭一樣大', '跟行李箱一樣大', '跟冰箱一樣大', '跟嘟嘟車一樣大', '跟大象一樣大', '跟房子一樣大', '跟一座山一樣大', '跟一座島一樣大', him ? '牠在台灣叫，你這邊都聽得到' : '在台灣叫一聲，他那邊都聽得到'];
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches, cat = Cat($('#cat'), still);
-document.body.className = ok ? (him ? 'him' : 'her') : 'none';
-$('#tag').textContent = him ? '她心裡的小怪獸' : '妳心裡的小怪獸';
+const WANT = { hug: ['抱抱', '她想要抱抱', '跟她一起按住小貓，就像抱到了'], talk: ['聽我說', '她想要你聽她說', '打給她，先聽完，不急著出主意'], quiet: ['靜一靜', '她想靜一靜', '先不用一直問，送條魚就好'] };
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, cat = Cat($('#cat'), still), put = (el, s) => { el = $(el); if (el.textContent !== s) el.textContent = s; }, show = (el, on) => { $(el).hidden = !on; };
+document.body.classList.add(ok ? me : 'none');
+put('#tag', him ? '她心裡的小怪獸' : '妳心裡的小怪獸');
 
+let v = null, seen = null, had = 0, tubN = null, net = 'wait', since = Date.now(), link = null, touching = false, near = false, asking = false, read = null, petted = false, letters = [];
+const wall = () => document.body.classList.contains('wall') && link && link.photo(you);
 function layout() {
   const r = $('#phone').getBoundingClientRect(), k = W / r.width, H = Math.round(r.height * k), b = $('#bar').getBoundingClientRect(), t = $('#tub').getBoundingClientRect(), f = Math.round((b.top - r.top) * k - 96);
   for (const s of [$('#bg'), $('#cat')]) s.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  $('#bg').innerHTML = room(H, f); cat.place(H, f, [(t.left - r.left + t.width / 2) * k, (t.top - r.top + t.height / 3) * k]);
+  $('#bg').innerHTML = room(H, f, !!wall()); cat.place(H, f, [(t.left - r.left + t.width / 2) * k, (t.top - r.top + t.height / 3) * k]);
 }
 const ago = t => { const m = Math.max(0, Math.floor((Date.now() - t) / 60000)); return m < 1 ? '剛剛' : m < 60 ? `${m} 分鐘前` : m < 1440 ? `${Math.floor(m / 60)} 小時前` : `${Math.floor(m / 1440)} 天前`; };
-let v = null, seen = null, had = 0, tubN = -1, net = 'wait', since = Date.now();
+// 那個人那邊的幾點：z 是那邊的時差
+const clock = (t, z) => { const d = new Date(t + z * 60000), h = d.getUTCHours(), w = h < 5 ? '半夜' : h < 7 ? '清晨' : h < 11 ? '早上' : h < 13 ? '中午' : h < 17 ? '下午' : h < 19 ? '傍晚' : '晚上'; return `${w} ${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+const date = t => { const d = new Date(t); return `${d.getMonth() + 1} 月 ${d.getDate()} 日`; };
+
 function words() {
-  const bad = net === 'denied' ? '這把鑰匙打不開，請用原本的完整連結' : net !== 'ok' && Date.now() - since > 4000 ? '現在連不上網路，連上後會自動送出' : ''; $('#net').textContent = bad; $('#net').hidden = !bad;
-  if (!v || !seen) { $('#say').textContent = net === 'denied' ? '找不到小貓' : '正在找小貓…'; return; }
-  const n = v.fish.length, e = v.ev; $('#say').textContent = SAY[v.lv];
-  $('#when').textContent = him && e ? (e.m === 'eat' ? `她${ago(e.t)}收下你的魚` : `她${ago(e.t)}${e.m === 'up' ? '不開心' : '開心了一下'}`) : '';
-  if (n !== tubN) { tubN = n; $('#tub svg').innerHTML = tubSvg(n); }
-  $('#fishSay').textContent = him ? (n ? `${n} 條魚在等她餵` : '盆子是空的') : n ? `他送來 ${n} 條魚` : '他送魚來，會出現在這裡';
-  $('#eat').hidden = him || !n; $('#eatAll').hidden = him || n < 2; $('#back').hidden = !him || !n; $('#feed').textContent = n >= BOWL ? '盆子滿了' : '送一條魚'; $('#feed').classList.toggle('full', n >= BOWL); $('#down').disabled = v.lv === 0;
+  const bad = net === 'denied' ? '這把鑰匙打不開，請用原本的完整連結' : net !== 'ok' && Date.now() - since > 4000 ? '現在連不上網路，連上後會自動送出' : ''; put('#net', bad); show('#net', bad);
+  if (!v || !seen) { put('#say', net === 'denied' ? '找不到小貓' : '正在找小貓…'); return; }
+  const n = v.fish.length, e = v.ev, hid = v.fish.filter(f => f.s).length, want = v.want && Date.now() - v.want.t < 864e5 ? v.want.w : null; put('#say', SAY[v.lv]);
+  put('#when', touching && near ? '你們一起摸到牠了' : near ? `${TA}在摸牠，${I}也按住牠` : touching ? `等${TA}也按住牠` : him && e ? `她${ago(e.t)}${e.m === 'eat' ? (read === e.n ? '看了你的紙條' : '收下你的魚') : e.m === 'up' ? '不開心' : '開心了一下'}` : petted ? '' : '按住小貓可以摸牠');
+  // 她想要什麼
+  show('#wish', him && want); if (want) { put('#wish b', WANT[want][1]); put('#wish span', WANT[want][2]); }
+  show('#open', !him && (want || v.lv > 0)); put('#open', want ? `想要：${WANT[want][0]}` : '告訴他妳想要什麼'); show('#ask', !him && asking);
+  for (const b of document.querySelectorAll('#ask [data-w]')) b.setAttribute('aria-pressed', String(b.dataset.w === want));
+  // 盆子
+  const look = v.fish.slice(0, 5).map(f => (f.s ? 1 : 0)).join(''); if (look !== tubN) { tubN = look; $('#tub svg').innerHTML = tubSvg(n, v.fish.map(f => f.s)); }
+  put('#fishSay', him ? (n ? `${n} 條魚在等她餵${hid ? `，${hid} 張紙條` : ''}` : '盆子是空的') : n ? `他送來 ${n} 條魚${hid ? '，有紙條' : ''}` : '他送魚來，會出現在這裡');
+  show('#eat', !him && n); show('#eatAll', !him && n > 1); show('#back', him && n); put('#feed', n >= BOWL ? '盆子滿了' : '送一條魚'); for (const b of ['#feed', '#hide']) $(b).classList.toggle('full', n >= BOWL); $('#down').disabled = v.lv === 0;
+  show('#box', v.notes.length); put('#box i', String(v.notes.length)); $('#box').setAttribute('aria-label', `看過的紙條，${v.notes.length} 張`);
+  // 兩張天空
+  for (const w of ['her', 'him']) {
+    const m = v.sky[w], p = link && link.photo(w), el = $(w === 'her' ? '#snapHer' : '#snapHim'), img = el.querySelector('img'), mine = w === me; if (p && img.src !== p) img.src = p; img.hidden = !p; el.querySelector('svg').style.display = p ? 'none' : '';
+    el.querySelector('b').textContent = mine ? `${I}這邊` : `${TA}那邊`; el.querySelector('span').textContent = m ? (p ? (Date.now() - m.t < 72e6 ? clock(m.t, m.z) : ago(m.t)) : '下載中…') : mine ? '拍天空' : `等${TA}拍`; el.disabled = !mine && !p;
+  }
+  const back = wall(), W0 = $('#wall'); if (W0.hidden !== !back || (back && W0.src !== back)) { W0.hidden = !back; if (back) W0.src = back; layout(); }
 }
-if (!ok) { cat.set(0); $('#say').textContent = '這個連結少了鑰匙'; $('#when').textContent = '請打開傳給你的那個完整連結'; }
+
+// ---- 跳出來的小卡片
+const close = d => { if ($(d).open) $(d).close(); };
+function letter() { const l = letters[0]; if (!l) return close('#letter'); put('#letter p', l.s); put('#letter small', `他寫的，${date(l.t)}`); put('#letter button', letters.length > 1 ? `下一張（還有 ${letters.length - 1} 張）` : '收好'); if (!$('#letter').open) $('#letter').showModal(); }
+$('#letter button').onclick = () => { letters.shift(); letter(); };
+$('#letter').addEventListener('close', () => { letters = []; });
+$('#box').onclick = () => { const ul = $('#list ul'); ul.textContent = ''; for (const n of v.notes) { const li = document.createElement('li'), s = document.createElement('small'); li.textContent = n.s; s.textContent = date(n.t); li.append(s); ul.append(li); } $('#list').showModal(); ul.scrollTop = 0; };
+for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
+
+let shot = null, mode = '';
+// 照片先在手機裡縮小，重新存一次：檔案變小，拍照地點這類附加資料也會不見
+async function shrink(file) {
+  const url = URL.createObjectURL(file); try {
+    const i = new Image(); i.src = url; await i.decode(); const k = Math.min(1, 1080 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k)); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+    let u = 0.74, p; do { p = c.toDataURL('image/jpeg', u); u -= 0.12; } while (p.length > 420000 && u > 0.2); return p;
+  } finally { URL.revokeObjectURL(url); }
+}
+function photo(kind, who) {
+  mode = kind; const m = v.sky[who]; $('#pic img').src = kind === 'send' ? shot : link.photo(who);
+  put('#pic b', kind === 'send' ? `要送給${TA}嗎？` : `${who === me ? `${I}這邊` : `${TA}那邊`}，${ago(m.t)}拍的`); put('#pic small', kind === 'send' ? `會換掉${I}上一張天空` : who === me ? `${TA}看得到這張` : `${TA}那邊現在是${clock(Date.now(), m.z)}`);
+  show('#send', kind === 'send'); put('#send', `送給${TA}`); $('#send').disabled = false; show('#again', who === me); show('#drop', kind === 'mine'); if (!$('#pic').open) $('#pic').showModal();
+}
+const shoot = () => { $('#cam').value = ''; $('#cam').click(); };
+$('#cam').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { shot = await shrink(f); photo('send', me); } catch { alertCard('這張打不開，再拍一次好嗎？'); } };
+const alertCard = s => { put('#oops p', s); $('#oops').showModal(); };
+for (const [id, w] of [['#snapHer', 'her'], ['#snapHim', 'him']]) $(id).onclick = () => { if (!link) return; if (link.photo(w)) photo(w === me ? 'mine' : 'yours', w); else if (w === me) shoot(); };
+$('#again').onclick = shoot;
+$('#send').onclick = async () => { const b = $('#send'); b.disabled = true; put('#send', '傳送中…'); try { await link.sendSky(shot); close('#pic'); words(); } catch { put('#pic small', '沒傳出去，看一下網路，再按一次'); put('#send', '再送一次'); b.disabled = false; } };
+$('#drop').onclick = async () => { try { await link.dropSky(); close('#pic'); words(); } catch { put('#pic small', '沒收回成功，看一下網路，再按一次'); } };
+
+if (!ok) { cat.set(0); put('#say', '這個連結少了鑰匙'); put('#when', '請打開傳給你的那個完整連結'); }
 else {
-  const box = `cat:${key.slice(0, 8)}:${him ? 'him' : 'her'}:`, store = { get: k => { try { return JSON.parse(localStorage.getItem(box + k)); } catch { return null; } }, set: (k, d) => { try { localStorage.setItem(box + k, JSON.stringify(d)); } catch { } } };
+  const box = `cat:${key.slice(0, 8)}:${me}:`, store = { get: k => { try { return JSON.parse(localStorage.getItem(box + k)); } catch { return null; } }, set: (k, d) => { try { localStorage.setItem(box + k, JSON.stringify(d)); } catch { } } };
   seen = store.get('seen');   // 上次看到的樣子：下次打開時，從那個大小變成現在的大小
-  const mark = () => { seen = { n: v.ev && v.ev.n, lv: v.lv }; store.set('seen', seen); };
-  if (seen) cat.set(seen.lv);
-  const link = connect({
-    db: DB, key, store,
+  const mark = () => { seen = { n: v.ev && v.ev.n, lv: v.lv, notes: v.notes.length }; store.set('seen', seen); };
+  if (seen) cat.set(seen.lv); read = store.get('read'); petted = !!store.get('petted');
+  link = connect({
+    db: DB, key, me, store,
     onNet(s) { if (s !== net) { net = s; since = Date.now(); words(); } },
     onChange(next, { heard }) {
       v = next; if (!heard && !seen) return; document.body.classList.add('on'); const n = v.ev && v.ev.n;
-      if (!seen) { cat.set(v.lv); mark(); } else if (n !== seen.n) { cat.mood(v.lv, v.ev ? v.ev.m : 'down', now(), Math.max(1, had - v.fish.length)); mark(); if (navigator.vibrate && v.ev && v.ev.m === 'up') navigator.vibrate(v.lv >= 8 ? [60, 40, 120] : 25); }
+      if (!seen) { cat.set(v.lv); mark(); }
+      else if (n !== seen.n) { if (v.ev && v.ev.m === 'eat' && v.notes.length > (seen.notes || 0)) store.set('read', read = n); cat.mood(v.lv, v.ev ? v.ev.m : 'down', now(), Math.max(1, had - v.fish.length)); mark(); if (navigator.vibrate && v.ev && v.ev.m === 'up') navigator.vibrate(v.lv >= 8 ? [60, 40, 120] : 25); }
       had = v.fish.length; words();
     },
   });
-  v = link.view(); if (seen) document.body.classList.add('on'); words();   // 沒網路時打開，也能按
-  $('#up').onclick = () => link.mood(true); $('#down').onclick = () => link.mood(false); $('#eat').onclick = () => link.eat(); $('#eatAll').onclick = () => link.eatAll(); $('#back').onclick = () => link.takeBack();
+  v = link.view(); had = v.fish.length; if (seen) document.body.classList.add('on'); words();   // 沒網路時打開，也能按
+  $('#up').onclick = () => { asking = true; link.mood(true); }; $('#down').onclick = () => { asking = false; link.mood(false); };
+  $('#open').onclick = () => { asking = !asking; words(); }; $('#skip').onclick = () => { asking = false; words(); };
+  for (const b of document.querySelectorAll('#ask [data-w]')) b.onclick = () => { asking = false; link.wish(b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.w); };
+  // 餵了有紙條的魚：等牠吞下去，再把紙條打開
+  const open = fish => { const l = fish.filter(f => f.s); if (l.length) setTimeout(() => { letters.push(...l); letter(); }, 1300); };
+  $('#eat').onclick = () => { const f = v.fish.slice(0, 1); if (link.eat()) open(f); }; $('#eatAll').onclick = () => { const f = v.fish; if (link.eatAll()) open(f); }; $('#back').onclick = () => link.takeBack();
   // 盆子滿了也按得動：盆子搖一搖，讓人知道不是當機
-  $('#feed').onclick = () => { const c = link.feed() ? 'plop' : 'nope', t = $('#tub'); t.classList.remove('plop', 'nope'); void t.offsetWidth; t.classList.add(c); };
-  addEventListener('online', link.wake); addEventListener('pageshow', link.wake); document.addEventListener('visibilitychange', () => { if (!document.hidden) link.wake(); });
+  const drop = text => { const done = link.feed(text), t = $('#tub'); t.classList.remove('plop', 'nope'); void t.offsetWidth; t.classList.add(done ? 'plop' : 'nope'); return done; };
+  $('#feed').onclick = () => drop();
+  const text = $('#write textarea'), count = () => put('#write small', `還能寫 ${LONG - text.value.length} 個字`); text.maxLength = LONG; text.oninput = count;
+  $('#hide').onclick = () => { if (v.fish.length >= BOWL) return drop(); count(); $('#write').showModal(); };
+  $('#write form').onsubmit = e => { e.preventDefault(); if (!text.value.trim()) return text.focus(); if (drop(text.value)) { text.value = ''; close('#write'); } else put('#write small', '盆子剛好滿了，等她餵了再送'); };
+  // 按住小貓。用一塊固定的透明按鈕接手指，小貓一直重畫也不會斷掉
+  const pet = $('#pet'), hold = on => { if (on === touching) return; touching = on; link.pet(on); if (on && !petted) store.set('petted', petted = true); words(); };
+  pet.addEventListener('pointerdown', e => { try { pet.setPointerCapture(e.pointerId); } catch { } hold(true); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) pet.addEventListener(n, () => hold(false));
+  pet.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hold(true); } }); pet.addEventListener('keyup', () => hold(false)); pet.addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('online', link.wake); addEventListener('pageshow', link.wake); addEventListener('pagehide', () => hold(false)); document.addEventListener('visibilitychange', () => { if (document.hidden) hold(false); else link.wake(); });
   setInterval(words, 5000);
 }
-let prev = 0; const loop = ms => { if (ms - prev > 38) { prev = ms; cat.draw(ms / 1000); } requestAnimationFrame(loop); };
-addEventListener('resize', layout); addEventListener('hashchange', () => location.reload()); layout(); requestAnimationFrame(loop);
+let prev = 0; const loop = ms => {
+  if (ms - prev > 38) { prev = ms; if (link) { const n = link.near(); if (n !== near) { near = n; words(); if (n && touching && navigator.vibrate) navigator.vibrate([30, 60, 30]); } cat.touch({ [me]: touching, [you]: near }); } cat.draw(ms / 1000); }
+  requestAnimationFrame(loop);
+};
+addEventListener('resize', layout); addEventListener('restyle', () => { words(); layout(); }); addEventListener('hashchange', () => location.reload()); layout(); requestAnimationFrame(loop);
 
 })();</script>
 </body>
