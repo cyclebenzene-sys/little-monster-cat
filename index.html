@@ -467,7 +467,9 @@ module.exports = { Cat, room, tubSvg, fish, W, mini, g };
 'use strict';
 const { connect, BOWL } = require('sync.js'), { Cat, room, tubSvg, W } = require('draw.js');
 const $ = q => document.querySelector(q), now = () => performance.now() / 1000;
-const q = new URLSearchParams(location.hash.slice(1)), key = q.get('k') || '', him = q.get('me') === 'him', ok = key.length >= 24 && !/[.#$[\]/]/.test(key) && ['her', 'him'].includes(q.get('me'));
+// 記住鑰匙：之後在同一個瀏覽器打開沒帶鑰匙的網址，也找得到小貓
+let hash = location.hash.slice(1); try { if (hash.includes('k=')) localStorage.setItem('cat:link', hash); else if ((hash = localStorage.getItem('cat:link') || '')) history.replaceState(null, '', '#' + hash); } catch { }
+const q = new URLSearchParams(hash), key = q.get('k') || '', him = q.get('me') === 'him', ok = key.length >= 24 && !/[.#$[\]/]/.test(key) && ['her', 'him'].includes(q.get('me'));
 const SAY = ['縮成一球，睡著了', '跟馬克杯一樣大', '跟枕頭一樣大', '跟行李箱一樣大', '跟冰箱一樣大', '跟嘟嘟車一樣大', '跟大象一樣大', '跟房子一樣大', '跟一座山一樣大', '跟一座島一樣大', him ? '牠在台灣叫，你這邊都聽得到' : '在台灣叫一聲，他那邊都聽得到'];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, cat = Cat($('#cat'), still);
 document.body.className = ok ? (him ? 'him' : 'her') : 'none';
@@ -486,7 +488,7 @@ function words() {
   const n = v.fish.length, e = v.ev; $('#say').textContent = SAY[v.lv];
   $('#when').textContent = him && e ? (e.m === 'eat' ? `她${ago(e.t)}收下你的魚` : `她${ago(e.t)}${e.m === 'up' ? '不開心' : '開心了一下'}`) : '';
   if (n !== tubN) { tubN = n; $('#tub svg').innerHTML = tubSvg(n); }
-  $('#fishSay').textContent = him ? (n >= BOWL ? '盆子滿了，等她來餵' : n ? `盆子裡有 ${n} 條魚，等她餵` : '盆子是空的') : n ? `他送來 ${n} 條魚` : '他送魚來，會出現在這裡';
+  $('#fishSay').textContent = him ? (n >= BOWL ? '盆子滿了，等她來餵' : n ? `${n} 條魚在等她餵` : '盆子是空的') : n ? `他送來 ${n} 條魚` : '他送魚來，會出現在這裡';
   $('#eat').hidden = him || !n; $('#feed').disabled = n >= BOWL; $('#down').disabled = v.lv === 0;
 }
 if (!ok) { cat.set(0); $('#say').textContent = '這個連結少了鑰匙'; $('#when').textContent = '請打開傳給你的那個完整連結'; }
