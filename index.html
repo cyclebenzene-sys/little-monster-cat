@@ -26,22 +26,32 @@ button:focus-visible{outline:4px solid #ffb02e;outline-offset:3px}
 #net{background:#fff6d8;color:#5a3a00;font-size:14px;font-weight:700;padding:6px 14px;border-radius:14px}
 #bar{position:absolute;inset:auto 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px;transition:opacity .3s}
 body:not(.on) #bar{opacity:0;pointer-events:none}
-#bowl{display:flex;align-items:center;gap:10px;height:72px;padding:0 10px 0 12px;border-radius:24px;background:#ffffffb8}
+#bowl{display:flex;align-items:center;gap:10px;height:98px;padding:0 10px 0 12px;border-radius:24px;background:#ffffffb8}
 #tub{flex:none;width:92px;height:62px}
 #tub svg{width:100%;height:100%;overflow:visible;display:block}
 #tub.plop{animation:plop .45s}
 @keyframes plop{30%{transform:translateY(5px) scale(1.12,.86)}65%{transform:translateY(-3px) scale(.95,1.06)}}
 #fishSay{flex:1;font-weight:700;font-size:16px;line-height:1.35}
-#eat{flex:none;height:52px;padding:0 18px;border-radius:18px;background:#2f86e6;color:#fff;font-weight:900;font-size:18px}
+#bowl button{flex:none;height:46px;padding:0 4px;border-radius:16px;font-weight:900;font-size:16px;white-space:nowrap}
+#eat{background:#1f6fd0;color:#fff}
+#eatAll{background:#33264f;color:#ffd94f}
+#back{background:#fff;color:#33264f}
+#acts{display:flex;gap:8px}
+#side{flex:1;min-width:0;display:grid;gap:7px}
+#acts button{flex:1;min-width:0;max-width:130px}
+#acts:not(:has(button:not([hidden]))){display:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .big{height:74px;border-radius:24px;font-size:23px;font-weight:900;transition:transform .12s}
-.big:active,#eat:active{transform:translateY(4px) scale(.98)}
+.big:active,#bowl button:active{transform:translateY(4px) scale(.98)}
 #up{background:#2b284d;color:#ffd94f}
 #down{background:#fff;color:#d2335c}
 #feed{background:#1f6fd0;color:#fff}
+#feed.full{background:#7d8fae}
+#tub.nope{animation:nope .4s}
+@keyframes nope{20%,60%{transform:translateX(-6px) rotate(-3deg)}40%,80%{transform:translateX(6px) rotate(3deg)}}
 .big:disabled{opacity:.55;cursor:default}
 .him .two,.her #feed,.none #bowl,.none .two,.none #feed{display:none}
-@media(prefers-reduced-motion:reduce){#tub.plop{animation:none}}
+@media(prefers-reduced-motion:reduce){#tub.plop,#tub.nope{animation:none}}
 </style>
 </head>
 <body>
@@ -49,7 +59,7 @@ body:not(.on) #bar{opacity:0;pointer-events:none}
   <svg id="bg" aria-hidden="true"></svg><svg id="cat" aria-hidden="true"></svg>
   <div id="head"><div id="tag"></div><div id="say" role="status">正在找小貓…</div><div id="when"></div><div id="net" role="status" hidden></div></div>
   <div id="bar">
-    <div id="bowl"><div id="tub"><svg viewBox="-330 -110 660 380" aria-hidden="true"></svg></div><div id="fishSay" role="status"></div><button id="eat" hidden>餵牠吃</button></div>
+    <div id="bowl"><div id="tub"><svg viewBox="-330 -110 660 380" aria-hidden="true"></svg></div><div id="side"><div id="fishSay" role="status"></div><div id="acts"><button id="eat" hidden>餵一條</button><button id="eatAll" hidden>全部吃光</button><button id="back" hidden>全部收回</button></div></div></div>
     <div class="two"><button class="big" id="up">不開心</button><button class="big" id="down">開心</button></div>
     <button class="big" id="feed">送一條魚</button>
   </div>
@@ -335,7 +345,9 @@ function connect({ db, key, store, onChange, onNet, fetch: F = fetch, ES = Event
         const r = await F(url, { method: 'PATCH', body: JSON.stringify(going), signal: c.signal }).finally(() => clearTimeout(timer));
         if (r.status === 401 || r.status === 403) { going = null; out = {}; keep(); net('denied'); return tell(); }
         if (!r.ok) throw Error('HTTP ' + r.status);
-        srv = apply(srv, { ...going, ...(await r.json().catch(() => ({}))) }, now()); going = null; tries = 0; keep();
+        // 回話是一層一層的 { fish: { a: 時間 } }，而且只有這次寫的。只能拿來補「真正的時間」，整包蓋上去會把其他魚弄不見
+        const said = await r.json().catch(() => null), real = p => p.split('/').reduce((o, k) => (o == null ? null : o[k]), said);
+        srv = apply(srv, Object.fromEntries(Object.entries(going).map(([p, q]) => [p, q == null ? null : real(p) ?? q])), now()); going = null; tries = 0; keep();
       } catch (e) { out = { ...going, ...out }; going = null; keep(); net('offline'); await wait(Math.min(15000, 1000 * 2 ** tries++)); }
     }
   }
@@ -357,12 +369,15 @@ function connect({ db, key, store, onChange, onNet, fetch: F = fetch, ES = Event
   const wake = () => { if (now() - beat > 45000 || !es || es.readyState === 2) listen(); push(); };
   const timer = setInterval(() => { if (now() - beat > 75000 || (es && es.readyState === 2)) listen(); }, 15000); if (timer.unref) timer.unref();
   const change = p => { out = { ...out, ...p }; tell(); push(); };
-  const ev = m => ({ m, t: TS, n: id() });
+  const ev = m => ({ m, t: TS, n: id() }), gone = fish => Object.fromEntries(fish.map(f => ['fish/' + f.id, null]));
   listen(); push();
   return {
-    view, wake,
+    view, wake, busy: () => !!going || Object.keys(out).length > 0,
     mood(up) { const v = view(), e = ev(up ? 'up' : 'down'); change({ lv: Math.max(0, Math.min(MAX, v.lv + (up ? 1 : -1))), ev: e }); return e.n; },
     eat() { const v = view(), f = v.fish[0]; if (!f) return null; const e = ev('eat'); change({ lv: Math.max(0, v.lv - 1), ev: e, ['fish/' + f.id]: null }); return e.n; },
+    // 清空盆子的兩種方法：她一次餵完（小貓縮小同樣的條數），或他全部收回來（小貓不變）。只動現在看得到的魚，剛送到的不會被誤刪
+    eatAll() { const v = view(); if (!v.fish.length) return null; const e = ev('eat'); change({ lv: Math.max(0, v.lv - v.fish.length), ev: e, ...gone(v.fish) }); return e.n; },
+    takeBack() { const f = view().fish; if (f.length) change(gone(f)); return f.length; },
     feed() { if (view().fish.length >= BOWL) return null; const k = id(); change({ ['fish/' + k]: TS }); return k; },
     close() { closed = true; clearInterval(timer); if (es) es.close(); },
   };
@@ -434,7 +449,7 @@ function Cat(svg, still) {
     get lv() { return lv; }, place(h, f, p) { H = h; floor = f; from = p; },
     set(n) { lv = n; size = LV[n].s; vel = 0; act = swap = cry = null; hearts = []; meal = []; },
     // 送魚和吃魚都是先看到魚飛過去；吃的時候，魚到嘴邊才變小
-    mood(n, how, t) { if (how === 'eat') meal.push({ t, n, c: FISH[meal.length % 4] }); else go(n, how, t); },
+    mood(n, how, t, k = 1) { if (how === 'eat') meal.push({ t, n, k: Math.min(5, k), c: meal.length }); else go(n, how, t); },
     busy: () => meal.length > 0,
     draw(t) {
       P.resetIds();
@@ -454,7 +469,7 @@ function Cat(svg, still) {
       }
       if (swap) { const u = (t - swap.t) / 0.6; if (u < 1) s += puff(540, y0 - 420, 0.12 + 0.88 * u, 2.5, '#d9ccf5', '#8d78c0'); else swap = null; }
       hearts = hearts.filter(h => t - h.t < 1.7); for (const h of hearts) { const u = (t - h.t) / 1.7; if (u > 0) s += heart(h.x + 24 * Math.sin(u * 7 + h.x), floor - 330 - 760 * u, h.k * Math.min(1, u * 7), h.c, 14 * Math.sin(u * 9 + h.k), 1 - u ** 3); }
-      if (meal.length) { const u = wait, x = from[0] + (540 - from[0]) * u, y = from[1] + (mouthY() - from[1]) * u - 260 * Math.sin(Math.PI * u); s += fish(x, y, 1.9 * (1 - 0.35 * u), -60 + 100 * u, meal[0].c); }
+      if (meal.length) { for (let i = meal[0].k - 1; i >= 0; i--) { const u = wait - i * 0.09; if (u <= 0) continue; const x = from[0] + (540 - from[0]) * u, y = from[1] + (mouthY() - from[1]) * u - (260 + 70 * i) * Math.sin(Math.PI * u); s += fish(x, y, 1.9 * (1 - 0.35 * u), -60 + 100 * u, FISH[(meal[0].c + i) % 4]); } }
       if (cry) { const u = t - cry.t, life = cry.big ? 1.7 : 1.3; if (u < life) { const q = cl(u / 0.2), k = q < 1 ? q * (1 + 0.9 * (1 - q)) : 1; s += word(cry.s, 540 + (kind(lv) === 'monster' ? 0 : 150), lv === 10 ? H * 0.66 : Math.max(cry.big ? 520 : 470, top - 40), cry.big ? 230 : 170, k * (cry.big && !still ? 1 + 0.04 * Math.sin(t * 40) : 1), cl((life - u) / 0.25)); } else cry = null; }
       svg.innerHTML = `<g transform="translate(${(shake * Math.sin(t * 70)).toFixed(1)} ${(shake * Math.cos(t * 61)).toFixed(1)})">${s}</g>`;
     },
@@ -481,15 +496,15 @@ function layout() {
   $('#bg').innerHTML = room(H, f); cat.place(H, f, [(t.left - r.left + t.width / 2) * k, (t.top - r.top + t.height / 3) * k]);
 }
 const ago = t => { const m = Math.max(0, Math.floor((Date.now() - t) / 60000)); return m < 1 ? '剛剛' : m < 60 ? `${m} 分鐘前` : m < 1440 ? `${Math.floor(m / 60)} 小時前` : `${Math.floor(m / 1440)} 天前`; };
-let v = null, seen = null, tubN = -1, net = 'wait', since = Date.now();
+let v = null, seen = null, had = 0, tubN = -1, net = 'wait', since = Date.now();
 function words() {
   const bad = net === 'denied' ? '這把鑰匙打不開，請用原本的完整連結' : net !== 'ok' && Date.now() - since > 4000 ? '現在連不上網路，連上後會自動送出' : ''; $('#net').textContent = bad; $('#net').hidden = !bad;
   if (!v || !seen) { $('#say').textContent = net === 'denied' ? '找不到小貓' : '正在找小貓…'; return; }
   const n = v.fish.length, e = v.ev; $('#say').textContent = SAY[v.lv];
   $('#when').textContent = him && e ? (e.m === 'eat' ? `她${ago(e.t)}收下你的魚` : `她${ago(e.t)}${e.m === 'up' ? '不開心' : '開心了一下'}`) : '';
   if (n !== tubN) { tubN = n; $('#tub svg').innerHTML = tubSvg(n); }
-  $('#fishSay').textContent = him ? (n >= BOWL ? '盆子滿了，等她來餵' : n ? `${n} 條魚在等她餵` : '盆子是空的') : n ? `他送來 ${n} 條魚` : '他送魚來，會出現在這裡';
-  $('#eat').hidden = him || !n; $('#feed').disabled = n >= BOWL; $('#down').disabled = v.lv === 0;
+  $('#fishSay').textContent = him ? (n ? `${n} 條魚在等她餵` : '盆子是空的') : n ? `他送來 ${n} 條魚` : '他送魚來，會出現在這裡';
+  $('#eat').hidden = him || !n; $('#eatAll').hidden = him || n < 2; $('#back').hidden = !him || !n; $('#feed').textContent = n >= BOWL ? '盆子滿了' : '送一條魚'; $('#feed').classList.toggle('full', n >= BOWL); $('#down').disabled = v.lv === 0;
 }
 if (!ok) { cat.set(0); $('#say').textContent = '這個連結少了鑰匙'; $('#when').textContent = '請打開傳給你的那個完整連結'; }
 else {
@@ -502,13 +517,14 @@ else {
     onNet(s) { if (s !== net) { net = s; since = Date.now(); words(); } },
     onChange(next, { heard }) {
       v = next; if (!heard && !seen) return; document.body.classList.add('on'); const n = v.ev && v.ev.n;
-      if (!seen) { cat.set(v.lv); mark(); } else if (n !== seen.n) { cat.mood(v.lv, v.ev ? v.ev.m : 'down', now()); mark(); if (navigator.vibrate && v.ev && v.ev.m === 'up') navigator.vibrate(v.lv >= 8 ? [60, 40, 120] : 25); }
-      words();
+      if (!seen) { cat.set(v.lv); mark(); } else if (n !== seen.n) { cat.mood(v.lv, v.ev ? v.ev.m : 'down', now(), Math.max(1, had - v.fish.length)); mark(); if (navigator.vibrate && v.ev && v.ev.m === 'up') navigator.vibrate(v.lv >= 8 ? [60, 40, 120] : 25); }
+      had = v.fish.length; words();
     },
   });
   v = link.view(); if (seen) document.body.classList.add('on'); words();   // 沒網路時打開，也能按
-  $('#up').onclick = () => link.mood(true); $('#down').onclick = () => link.mood(false); $('#eat').onclick = () => link.eat();
-  $('#feed').onclick = () => { if (link.feed()) { $('#tub').classList.remove('plop'); void $('#tub').offsetWidth; $('#tub').classList.add('plop'); } };
+  $('#up').onclick = () => link.mood(true); $('#down').onclick = () => link.mood(false); $('#eat').onclick = () => link.eat(); $('#eatAll').onclick = () => link.eatAll(); $('#back').onclick = () => link.takeBack();
+  // 盆子滿了也按得動：盆子搖一搖，讓人知道不是當機
+  $('#feed').onclick = () => { const c = link.feed() ? 'plop' : 'nope', t = $('#tub'); t.classList.remove('plop', 'nope'); void t.offsetWidth; t.classList.add(c); };
   addEventListener('online', link.wake); addEventListener('pageshow', link.wake); document.addEventListener('visibilitychange', () => { if (!document.hidden) link.wake(); });
   setInterval(words, 5000);
 }
