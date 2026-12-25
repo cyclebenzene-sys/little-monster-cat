@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#e8718f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="小怪獸"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<title>小怪獸</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#efe0ea;color:#33264f;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei UI",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #ffb02e;outline-offset:3px}
+#phone{position:relative;width:100%;height:100dvh;max-width:calc(100dvh*.6);overflow:hidden;user-select:none;-webkit-user-select:none}
+@media(min-width:600px){#phone{height:calc(100dvh - 28px);border-radius:34px}}
+#phone>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#head{position:absolute;inset:calc(30px + env(safe-area-inset-top)) 16px auto;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;pointer-events:none}
+#tag{background:#8a4fc0;color:#fff;font-weight:900;font-size:17px;padding:5px 16px;border-radius:20px}
+#say,#when{font-weight:900;color:#fff;-webkit-text-stroke:6px #33264f;paint-order:stroke fill;stroke-linejoin:round}
+#say{font-size:21px;line-height:1.35}
+#when{font-size:16px;-webkit-text-stroke-width:5px}
+#net{background:#fff6d8;color:#5a3a00;font-size:14px;font-weight:700;padding:6px 14px;border-radius:14px}
+#bar{position:absolute;inset:auto 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px;transition:opacity .3s}
+body:not(.on) #bar{opacity:0;pointer-events:none}
+#bowl{display:flex;align-items:center;gap:10px;height:72px;padding:0 10px 0 12px;border-radius:24px;background:#ffffffb8}
+#tub{flex:none;width:92px;height:62px}
+#tub svg{width:100%;height:100%;overflow:visible;display:block}
+#tub.plop{animation:plop .45s}
+@keyframes plop{30%{transform:translateY(5px) scale(1.12,.86)}65%{transform:translateY(-3px) scale(.95,1.06)}}
+#fishSay{flex:1;font-weight:700;font-size:16px;line-height:1.35}
+#eat{flex:none;height:52px;padding:0 18px;border-radius:18px;background:#2f86e6;color:#fff;font-weight:900;font-size:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{height:74px;border-radius:24px;font-size:23px;font-weight:900;transition:transform .12s}
+.big:active,#eat:active{transform:translateY(4px) scale(.98)}
+#up{background:#2b284d;color:#ffd94f}
+#down{background:#fff;color:#d2335c}
+#feed{background:#1f6fd0;color:#fff}
+.big:disabled{opacity:.55;cursor:default}
+.him .two,.her #feed,.none #bowl,.none .two,.none #feed{display:none}
+@media(prefers-reduced-motion:reduce){#tub.plop{animation:none}}
+</style>
+</head>
+<body>
+<main id="phone">
+  <svg id="bg" aria-hidden="true"></svg><svg id="cat" aria-hidden="true"></svg>
+  <div id="head"><div id="tag"></div><div id="say" role="status">正在找小貓…</div><div id="when"></div><div id="net" role="status" hidden></div></div>
+  <div id="bar">
+    <div id="bowl"><div id="tub"><svg viewBox="-330 -110 660 380" aria-hidden="true"></svg></div><div id="fishSay" role="status"></div><button id="eat" hidden>餵牠吃</button></div>
+    <div class="two"><button class="big" id="up">不開心</button><button class="big" id="down">開心</button></div>
+    <button class="big" id="feed">送一條魚</button>
+  </div>
+</main>
+<script>(()=>{const DB="https://little-monster-cat-default-rtdb.firebaseio.com",D={},C={},require=n=>{n=n.split('/').pop();if(!C[n]){const m={exports:{}};C[n]=m;D[n](m,m.exports,require)}return C[n].exports};
+D['pen.js']=(module,exports,require)=>{// Anime pen, third version. Thin tapered coloured lines, cel shading, soft gradients.
+// Points are [x, y] or [x, y, 1] for a corner. Everything returns SVG strings.
+'use strict';
+const r2 = n => Math.round(n * 100) / 100;
+let uid = 0;
+const nextId = p => `${p}${(uid++).toString(36)}`;
+const resetIds = () => { uid = 0; };
+let K = 1;                                   // line weight for the current shot
+const setWeight = k => { K = k; };
+const weight = () => K;
+
+function segments(pts, closed) {
+  const n = pts.length, out = [];
+  const tan = i => {
+    const c = pts[i];
+    if (c[2] || (!closed && (i === 0 || i === n - 1))) return null;
+    const p = pts[(i - 1 + n) % n], q = pts[(i + 1) % n];
+    const a = Math.hypot(c[0] - p[0], c[1] - p[1]) || 1, b = Math.hypot(q[0] - c[0], q[1] - c[1]) || 1;
+    const x = (c[0] - p[0]) / a * b + (q[0] - c[0]) / b * a, y = (c[1] - p[1]) / a * b + (q[1] - c[1]) / b * a, l = Math.hypot(x, y) || 1;
+    return [x / l, y / l];
+  };
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const j = (i + 1) % n, a = pts[i], b = pts[j], L = Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.35, ta = tan(i), tb = tan(j);
+    let c1 = ta ? [a[0] + ta[0] * L, a[1] + ta[1] * L] : null, c2 = tb ? [b[0] - tb[0] * L, b[1] - tb[1] * L] : null;
+    if (!c1) c1 = c2 ? [a[0] + (c2[0] - a[0]) * 0.45, a[1] + (c2[1] - a[1]) * 0.45] : [a[0] + (b[0] - a[0]) / 3, a[1] + (b[1] - a[1]) / 3];
+    if (!c2) c2 = [b[0] + (c1[0] - b[0]) * 0.45, b[1] + (c1[1] - b[1]) * 0.45];
+    out.push([a, c1, c2, b]);
+  }
+  return out;
+}
+function curve(pts, closed = true) {
+  let d = `M${r2(pts[0][0])} ${r2(pts[0][1])}`;
+  for (const [, c1, c2, b] of segments(pts, closed)) d += `C${r2(c1[0])} ${r2(c1[1])} ${r2(c2[0])} ${r2(c2[1])} ${r2(b[0])} ${r2(b[1])}`;
+  return closed ? d + 'Z' : d;
+}
+function sample(pts, closed = false, per = 14) {
+  const out = [];
+  for (const [a, c1, c2, b] of segments(pts, closed)) for (let k = 0; k < per; k++) {
+    const t = k / per, u = 1 - t, A = u * u * u, B = 3 * u * u * t, C = 3 * u * t * t, D = t * t * t;
+    out.push([A * a[0] + B * c1[0] + C * c2[0] + D * b[0], A * a[1] + B * c1[1] + C * c2[1] + D * b[1]]);
+  }
+  if (!closed) out.push(pts[pts.length - 1].slice(0, 2));
+  return out;
+}
+function sides(pts, half, per = 14) {        // left and right edges of a ribbon whose half width at 0..1 is half(t)
+  const p = sample(pts, false, per), len = [0], L = [], R = [];
+  for (let i = 1; i < p.length; i++) len.push(len[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+  const T = len[len.length - 1] || 1;
+  for (let i = 0; i < p.length; i++) {
+    const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, h = half(len[i] / T);
+    L.push([p[i][0] - dy / l * h, p[i][1] + dx / l * h]); R.push([p[i][0] + dy / l * h, p[i][1] - dx / l * h]);
+  }
+  return [L, R];
+}
+const poly = (p, close = true) => 'M' + p.map(q => `${r2(q[0])} ${r2(q[1])}`).join('L') + (close ? 'Z' : '');
+const ribbon = (pts, half, per) => { const [L, R] = sides(pts, half, per); return poly(L.concat(R.reverse())); };
+// pen line: taper = share of the length that thins out at each end, fat = where it is heaviest
+function ink(pts, w = 2, { taper = [0.3, 0.3], color = '#2b1420', opacity = 1, fat = null, extra = '' } = {}) {
+  const W = w * K, half = t => {
+    let f = 1;
+    if (taper[0]) f *= Math.min(1, Math.sin(Math.min(1, t / taper[0]) * Math.PI / 2) ** 0.85);
+    if (taper[1]) f *= Math.min(1, Math.sin(Math.min(1, (1 - t) / taper[1]) * Math.PI / 2) ** 0.85);
+    if (fat != null) f *= 0.55 + 0.45 * Math.exp(-(((t - fat) / 0.28) ** 2));
+    return Math.max(0.05, W / 2 * f);
+  };
+  return `<path d="${ribbon(pts, half)}" fill="${color}"${opacity < 1 ? ` opacity="${opacity}"` : ''} ${extra}/>`;
+}
+const fill = (d, c, extra = '') => Array.isArray(d) ? `<g fill="${c}" ${extra}>${d.map(q => `<path d="${q}"/>`).join('')}</g>` : `<path d="${d}" fill="${c}" ${extra}/>`;
+const shape = (pts, c, extra) => fill(curve(pts), c, extra);
+const line = (d, w, c, extra = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r2(w * K)}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+const ell = (cx, cy, rx, ry = rx) => `M${r2(cx - rx)} ${r2(cy)}A${r2(rx)} ${r2(ry)} 0 1 0 ${r2(cx + rx)} ${r2(cy)}A${r2(rx)} ${r2(ry)} 0 1 0 ${r2(cx - rx)} ${r2(cy)}Z`;
+function clip(d, inner) {
+  const id = nextId('k');
+  return `<clipPath id="${id}">${[].concat(d).map(q => `<path d="${q}"/>`).join('')}</clipPath><g clip-path="url(#${id})">${inner}</g>`;
+}
+// gradient paint in user space: lg([x1,y1,x2,y2], [[offset, colour, opacity?], ...]) returns [defs, paint]
+const stops = a => a.map(([o, c, op]) => `<stop offset="${o}" stop-color="${c}"${op != null ? ` stop-opacity="${op}"` : ''}/>`).join('');
+function lg([x1, y1, x2, y2], a) { const id = nextId('l'); return [`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r2(x1)}" y1="${r2(y1)}" x2="${r2(x2)}" y2="${r2(y2)}">${stops(a)}</linearGradient>`, `url(#${id})`]; }
+function rg([cx, cy, r, fx = cx, fy = cy], a, tf = '') { const id = nextId('r'); return [`<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(r)}" fx="${r2(fx)}" fy="${r2(fy)}"${tf ? ` gradientTransform="${tf}"` : ''}>${stops(a)}</radialGradient>`, `url(#${id})`]; }
+const blur = (inner, s) => { const id = nextId('b'); return `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${s}"/></filter><g filter="url(#${id})">${inner}</g>`; };
+const g = (inner, { x = 0, y = 0, s = 1, sx, sy, rot = 0, cx = 0, cy = 0, op, skx = 0 } = {}) =>
+  `<g transform="translate(${r2(x)} ${r2(y)}) scale(${sx ?? s} ${sy ?? s}) rotate(${r2(rot)} ${cx} ${cy})${skx ? ` skewX(${skx})` : ''}"${op != null ? ` opacity="${op}"` : ''}>${inner}</g>`;
+const flip = pts => pts.map(q => (q.length > 2 ? [-q[0], q[1], q[2]] : [-q[0], q[1]]));
+const mix = (a, b, t) => (typeof a === 'number' ? a + (b - a) * t : a.map((q, i) => mix(q, b[i], t)));
+module.exports = { r2, nextId, resetIds, setWeight, weight, curve, sample, sides, poly, ribbon, ink, fill, shape, line, ell, clip, lg, rg, blur, g, flip, mix };
+
+};
+D['hair.js']=(module,exports,require)=>{// Hair as a field of guide curves. u runs across the guides (0 = first), t runs from root to tip.
+'use strict';
+const { sample, poly, ribbon, ink, fill, curve, lg, clip, r2 } = require('./pen.js');
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const even = (pts, n) => { const p = sample(pts, false, 16), L = [0]; for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); const T = L[L.length - 1], o = []; let j = 0; for (let k = 0; k <= n; k++) { const d = T * k / n; while (j < L.length - 2 && L[j + 1] < d) j++; const f = (d - L[j]) / ((L[j + 1] - L[j]) || 1); o.push([p[j][0] + (p[j + 1][0] - p[j][0]) * f, p[j][1] + (p[j + 1][1] - p[j][1]) * f]); } return o; };
+const N = 60;
+class Flow {
+  constructor(guides) { this.g = guides.map(q => even(q, N)); }
+  at(u, t) {
+    const m = this.g.length - 1, a = Math.min(m, Math.max(0, u * m)), i = Math.min(m - 1, Math.floor(a)), f = u * m - i, b = Math.min(N, Math.max(0, t * N)), j = Math.min(N - 1, Math.floor(b)), k = b - j;
+    const q = r => [r[j][0] + (r[j + 1][0] - r[j][0]) * k, r[j][1] + (r[j + 1][1] - r[j][1]) * k], A = q(this.g[i]), B = q(this.g[i + 1]);
+    return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f];
+  }
+  path(u0, u1, t0, t1, n = 14, sway = 0, ph = 0) { return Array.from({ length: n + 1 }, (_, i) => { const k = i / n, p = this.at(u0 + (u1 - u0) * k, t0 + (t1 - t0) * k); return [p[0] + sway * Math.sin(k * 5 + ph) * k, p[1]]; }); }
+  // one pointed lock (it grows out of the curtain, never past its edge at the root): u position, half width in u at the root and middle, where it starts and ends
+  lock(u, wu, t0, t1, { drift = 0, p = 2.2, cut = 0 } = {}) {
+    const n = 26, L = [], R = [];
+    for (let i = 0; i <= n; i++) { const k = i / n, t = t0 + (t1 - t0) * k, h = wu * Math.max(0, 1 - Math.pow(k, p)), c = u + drift * k * k, e = 0.1 * Math.min(1, k * 1.6) ** 2; L.push(this.at(Math.max(-e, c - h), t)); R.push(this.at(Math.min(1 + e, c + h), t)); }
+    return [L, R];
+  }
+  mass(u0, u1, t0, t1) { const n = 40, L = [], R = []; for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n; L.push(this.at(u0, t)); R.push(this.at(u1, t)); } return poly(L.concat(R.reverse())); }
+  // zigzag band of light across the locks
+  band(u0, u1, tc, th, seed, teeth = 16) {
+    const R = rng(seed), top = [], bot = [];
+    for (let i = 0; i <= teeth; i++) { const u = u0 + (u1 - u0) * i / teeth, edge = Math.sin(Math.PI * i / teeth) ** 0.6, a = (i % 2 ? 0.35 : 1) * (0.7 + 0.5 * R()); top.push([...this.at(u, tc(u) - th * 0.5 * edge * a), 1]); bot.push([...this.at(u, tc(u) + th * edge * (i % 2 ? 1.05 : 0.35) * (0.7 + 0.5 * R())), 1]); }
+    return poly(top.concat(bot.reverse()));
+  }
+}
+// one chunky lock drawn from a centre line: narrow root, full middle, needle tip
+function tuft(c, w, { root = 0.55, p = 2.4, curl = 0 } = {}) {
+  const [L, R] = require('./pen.js').sides(c, t => w * (root + (1 - root) * Math.min(1, t / 0.3)) * Math.max(0, 1 - t ** p) ** 0.92 + 0.1, 12);
+  return { L, R, c, d: poly(L.concat(R.slice().reverse())), side: k => poly(L.map((q, i) => { const f = 1 - k * Math.sin(Math.PI * Math.min(1, i / (L.length - 1) * 1.02) ** 0.8) ** 0.6; return [q[0] + (R[i][0] - q[0]) * f, q[1] + (R[i][1] - q[1]) * f]; }).concat(R.slice().reverse())) };
+}
+// room for locks around a head: hugs the crown at the top and opens gradually, so locks leave the outline without a step
+function dome(outer, { cx = 0, y0 = -272, y1 = -170, room = 30 } = {}) {
+  const q = sample(outer, false, 10).map(([x, y]) => { const k = Math.min(1, Math.max(0, (y - y0) / (y1 - y0))); return [x + Math.sign(x - cx) * room * k * k * (3 - 2 * k), y]; }), a = q[0], b = q[q.length - 1], s = a[0] < b[0] ? -1 : 1;
+  return poly([...q, [-s * 600, b[1]], [-s * 600, 400], [s * 600, 400], [s * 600, a[1]]]);
+}
+module.exports = { Flow, rng, even, tuft, dome };
+
+};
+D['cat4.js']=(module,exports,require)=>{// The black kitten that lives in her heart, awake: sitting, talking, being held. And what it turns into when he forgets the time.
+// Kitten: origin on the ground between its paws, about 520 tall. Monster: origin at the middle of its mouth, head about 1700 wide.
+'use strict';
+const { curve, sides, ribbon, poly, ink, fill, shape, line, ell, clip, lg, rg, blur, g, flip } = require('../pen.js');
+const { rng } = require('../hair.js');
+const K = { top: '#4a4676', mid: '#2b284d', low: '#191733', line: '#0c0a19', hi: '#8f8bc6', ear: '#e08a9c', earD: '#b05a74', eye: '#ffd24a', eyeD: '#f08a2a', nose: '#f08fa2', in: '#8a2540', tongue: '#f28a96' };
+const sym = p => p.concat(flip(p.slice().reverse()).filter(q => q[0] !== 0));
+// Santa hat. Origin = middle of the white band, band 2w wide
+function hat({ w = 100, tip = 1, flop = 0, rot = 0, x = 0, y = 0, s = 1 } = {}) {
+  const T = [tip * (w * 1.12 + flop * 14), -w * 0.5 + flop * 10], cone = [[-w * 0.93, 6, 1], [-w * 0.78, -w * 0.62], [-w * 0.22, -w * 1.18], [w * 0.42 * tip, -w * 1.16], [T[0] - 6 * tip, T[1] - 14, 1], [T[0] - 14 * tip, T[1] + 10, 1], [w * 0.9 * tip, -w * 0.36], [w * 0.93, 6, 1]], d = curve(cone.map(([a, b, c]) => (c ? [a, b, 1] : [a, b]))), [a, p] = lg([-w, -w, w, 0], [[0, '#ff6a6a'], [0.45, '#e5364a'], [1, '#a81f3c']]);
+  let q = a + fill(d, p) + clip(d, shape([[w * 0.1, -w * 1.3, 1], [w * 1.3 * tip, -w * 1.2, 1], [w * 1.2, 30, 1], [w * 0.35, 30, 1], [w * 0.5, -w * 0.4]], '#8e1836', 'opacity=".42"') + ink([[-w * 0.6, -w * 0.5], [-w * 0.2, -w * 0.95], [w * 0.2, -w * 1.02]], w * 0.09, { color: '#ffb1a8', opacity: 0.7, taper: [0.4, 0.4] }) + ink([[w * 0.3 * tip, -w * 0.96], [w * 0.36 * tip, -w * 0.5], [w * 0.2 * tip, -w * 0.12]], w * 0.05, { color: '#8e1836', opacity: 0.6, taper: [0.3, 0.6] })) + line(d, 3.4, '#5a1028');
+  const puffs = (cx, cy, rx, ry, n) => Array.from({ length: n }, (_, i) => { const u = i / (n - 1) * 2 - 1; return ell(cx + u * rx, cy + Math.abs(u) ** 2 * ry * 0.3, rx / n * 1.55, ry * (1 + 0.08 * Math.sin(i * 2.4))); });
+  const band = puffs(0, 0, w * 0.98, w * 0.17, 9), ball = [ell(T[0], T[1] + 4, w * 0.21, w * 0.21), ell(T[0] - w * 0.08, T[1] + w * 0.1, w * 0.16, w * 0.15), ell(T[0] + w * 0.1, T[1] - w * 0.03, w * 0.15, w * 0.15)];
+  for (const m of [band, ball]) q += `<g fill="#6d5a7c" stroke="#6d5a7c" stroke-width="${6}">${m.map(e => `<path d="${e}"/>`).join('')}</g>` + fill(m, '#ffffff') + g(fill(m, '#d9d3ec'), { y: w * 0.07, op: 0.75 }) + g(fill(m, '#ffffff'), { y: -w * 0.035, s: 1 });
+  return g(q, { x, y, s, rot });
+}
+const paw = (x, y, k = 1, s = 1) => g(fill(ell(0, 0, 36, 25), K.line) + fill(ell(0, -1.5, 32.6, 21.6), K.mid) + ink([[-20, -12], [0, -18], [20, -12]], 5, { color: K.hi, opacity: 0.45, taper: [0.4, 0.4] }) + ink([[-10, 5], [-11, 18]], 3, { color: K.line, taper: [0.3, 0.1] }) + ink([[10, 5], [11, 18]], 3, { color: K.line, taper: [0.3, 0.1] }), { x, y, sx: k * s, sy: s });
+// one eye. open 0..1, look in units of the eye, big = pupil size
+function eye({ open = 1, gx = 0, gy = 0, big = 0.62, happy = 0, wet = 0, slant = 0 } = {}, k = 1) {
+  if (happy) return ink([[-34, 12], [-18, -12], [0, -19], [18, -12], [34, 12]], 8.4, { color: '#ffe9a8', taper: [0.22, 0.22] });
+  if (open < 0.12) return ink([[-34, -4], [-16, 9], [0, 12], [16, 9], [34, -4]], 7.4, { color: '#ffe9a8', taper: [0.22, 0.22] });
+  const h = 42 * open, top = -h, e = curve([[-40, 4 + slant * 4 * k], [-32, top * 0.72 + slant * 7 * k], [0, top], [32, top * 0.72 - slant * 7 * k], [40, 4 - slant * 4 * k], [29, 33 * Math.min(1, open + 0.1)], [0, 40 * Math.min(1, open + 0.1)], [-29, 33 * Math.min(1, open + 0.1)]]), [a, p] = rg([0, 10, 48], [[0, '#fff0a0'], [0.5, K.eye], [1, K.eyeD]]);
+  return a + fill(e, p, `stroke="${K.line}" stroke-width="7"`) + clip(e, fill(ell(gx, gy + 1, 29 * big, 38 * Math.min(1, big + 0.2)), '#120d1e') + fill(ell(gx - 11, gy - 15, 10.5, 12), '#fff') + fill(ell(gx + 11, gy + 14, 5.4, 6), '#fff', 'opacity=".9"') + (wet ? fill(ell(0, 34, 34, 13), '#bfe9ff', `opacity="${0.85 * wet}"`) + fill(ell(-14, 28, 6, 4), '#fff') : '')) + ink([[-41, 3], [-32, top * 0.72], [0, top - 1], [32, top * 0.72], [41, 3]], 8, { color: K.line, taper: [0.12, 0.12] });
+}
+const MOUTH = {
+  cat: () => ink([[-26, 1], [-14, 13], [0, 2, 1], [14, 13], [26, 1]], 4.4, { color: '#c9c2ea', taper: [0.2, 0.2] }),
+  open: () => { const d = curve([[-21, 5, 1], [0, 10], [21, 5, 1], [15, 30], [0, 39], [-15, 30]]); return fill(d, K.in) + clip(d, fill(ell(0, 38, 15, 13), K.tongue)) + line(d, 3, K.line) + MOUTH.cat(); },
+  o: () => fill(ell(0, 15, 9, 11), K.in) + line(ell(0, 15, 9, 11), 3, K.line),
+  sad: () => ink([[-20, 16], [-10, 7], [0, 4], [10, 7], [20, 16]], 4.4, { color: '#c9c2ea', taper: [0.25, 0.25] }),
+  flat: () => ink([[-20, 9], [0, 7], [20, 9]], 4.4, { color: '#c9c2ea', taper: [0.25, 0.25] }),
+};
+// head only. Origin = middle of the face, 330 wide with ears up to -205
+function head({ e = {}, el, er, mouth = 'cat', roll = 0, ear = 0, earL = 0, blush = 0.7, hatOn = 0, puff = 0, yaw = 0 } = {}) {
+  const hd = sym([[0, -112], [60, -108], [112, -78], [150, -22], [156, 34], [128, 84], [74, 112], [0, 120]]), h = curve(hd), [a, p] = lg([-60, -120, 60, 130], [[0, K.top], [0.42, K.mid], [1, K.low]]), fx = yaw * 26;
+  const oneEar = (k, r) => g(shape([[-54, 42, 1], [-38, -30], [-6, -104, 1], [34, -44], [56, 26, 1], [40, 90, 1], [-30, 90, 1]], K.mid) + shape([[-31, 24, 1], [-24, -20], [-5, -68, 1], [18, -30], [33, 14, 1]], K.earD) + shape([[-20, 24, 1], [-15, -12], [-4, -52, 1], [14, -22], [28, 14, 1]], K.ear) + ink([[-54, 42], [-38, -30], [-6, -104, 1], [34, -44], [56, 26]], 6, { color: K.line, taper: [0.02, 0.02] }), { x: k * 92, y: -82, sx: k, sy: 1, rot: k * r + 8 });
+  let q = oneEar(-1, -earL * 24) + oneEar(1, ear * 24) + a + fill(h, p) + clip(h, shape([[60, -130, 1], [190, -60, 1], [190, 140, 1], [10, 140, 1], [92, 84], [122, 30], [112, -40]], K.low, 'opacity=".7"') + ink([[-118, -34], [-84, -78], [-30, -96]], 13, { color: K.hi, opacity: 0.5, taper: [0.5, 0.5] }) + fill(ell(fx, 62, 62, 44), K.top, 'opacity=".38"')) + ink([...hd, hd[0]], 6, { color: K.line, taper: [0, 0] });
+  // tuft
+  q += shape([[-22, -108, 1], [-14, -134], [-2, -114, 1], [6, -140], [14, -112, 1], [24, -126], [26, -104, 1]], K.mid) + ink([[-22, -108], [-14, -134], [-2, -114, 1], [6, -140], [14, -112, 1], [24, -126], [26, -104]], 4, { color: K.line, taper: [0.1, 0.1] });
+  q += blur(fill(ell(-98 + fx, 56, 26, 14), '#ff7f98', `opacity="${0.62 * blush}"`) + fill(ell(98 + fx, 56, 26, 14), '#ff7f98', `opacity="${0.62 * blush}"`), 5);
+  q += g(eye({ ...e, ...el }, -1), { x: -66 + fx, y: 12, sx: 1.06 + yaw * 0.06, sy: 1.06 }) + g(eye({ ...e, ...er }, 1), { x: 66 + fx, y: 12, sx: 1.06 - yaw * 0.06, sy: 1.06 });
+  q += shape([[-10, 48], [0, 45], [10, 48], [0, 58]], K.nose) + g(MOUTH[mouth](), { x: fx * 0.1, y: 60 });
+  for (const k of [-1, 1]) for (const [x, y, X, Y] of [[108, 52, 186, 40], [108, 66, 190, 70], [104, 80, 180, 100]]) q += ink([[k * x + fx, y], [k * X + fx, Y]], 2.7, { color: '#8a85b8', taper: [0.05, 0.6] });
+  if (puff) q += '';
+  if (hatOn) q += hat({ w: 84, x: 14, y: -108, rot: 9, s: hatOn, tip: 1, flop: ear * 2 });
+  return `<g transform="rotate(${roll} 0 90)">${q}</g>`;
+}
+// sitting kitten, facing us
+function sit({ breath = 0, tail = 0, ...o } = {}) {
+  const k = 1 + 0.02 * breath, tl = [[60, -34], [132, -22], [176, -64], [158 + 18 * tail, -122], [186 + 34 * tail, -176]], bd = sym([[0, -262], [56, -250], [92, -196], [116, -120], [122, -50], [100, 0, 1]]), d = curve(bd), [a, p] = lg([-60, -260, 60, 0], [[0, K.top], [0.4, K.mid], [1, K.low]]);
+  const te = tl[tl.length - 1], tw = require('../pen.js').weight(); let s = blur(fill(ell(12, 2, 158, 20), '#3a2a5c', 'opacity=".34"'), 8) + ink(tl, 44, { color: K.line, taper: [0.05, 0] }) + fill(ell(te[0], te[1], 22 * tw), K.line) + ink(tl, 34, { color: K.mid, taper: [0.05, 0] }) + fill(ell(te[0], te[1], 17 * tw), K.mid) + ink(tl.map(([x, y]) => [x - 6, y - 4]), 7, { color: K.hi, opacity: 0.4, taper: [0.4, 0.4] });
+  let b = a + fill(d, p) + clip(d, shape([[40, -270, 1], [150, -240, 1], [150, 10, 1], [30, 10, 1], [84, -70], [78, -170]], K.low, 'opacity=".65"') + shape([[-26, -206], [0, -190], [26, -206], [34, -150], [0, -120], [-34, -150]], K.top, 'opacity=".6"') + ink([[-92, -60], [-84, -140], [-54, -204]], 10, { color: K.hi, opacity: 0.4, taper: [0.5, 0.5] })) + ink([...bd, bd[0]], 6, { color: K.line, taper: [0, 0] }) + ink([[-30, -86], [-34, -40], [-32, -8]], 4, { color: K.line, taper: [0.5, 0.1] }) + ink([[30, -86], [34, -40], [32, -8]], 4, { color: K.line, taper: [0.5, 0.1] });
+  s += g(b, { sx: 1 / Math.sqrt(k), sy: k, s: 1 }) + paw(-40, -12) + paw(40, -12, -1);
+  return s + g(head(o), { y: -318 - 3 * breath });
+}
+// being held up: hanging body, paws forward. Origin = middle of the face
+function held({ swing = 0, ...o } = {}) {
+  const bd = sym([[0, 60], [70, 74], [104, 140], [112, 230], [96, 320], [60, 366], [0, 378]]), d = curve(bd), [a, p] = lg([-60, 60, 60, 380], [[0, K.mid], [0.5, K.mid], [1, K.low]]), tl = [[20, 360], [66, 420], [38 + swing * 20, 486], [84 + swing * 34, 540]];
+  const te = tl[tl.length - 1], tw = require('../pen.js').weight(); let s = ink(tl, 42, { color: K.line, taper: [0.05, 0] }) + fill(ell(te[0], te[1], 21 * tw), K.line) + ink(tl, 32, { color: K.mid, taper: [0.05, 0] }) + fill(ell(te[0], te[1], 16 * tw), K.mid) + g(paw(-52, 384) + paw(52, 384, -1), { rot: swing * 3, cx: 0, cy: 200 });
+  s += a + fill(d, p) + clip(d, shape([[36, 40, 1], [150, 60, 1], [150, 400, 1], [20, 400, 1], [76, 300], [70, 180]], K.low, 'opacity=".65"') + fill(ell(0, 250, 58, 86), K.top, 'opacity=".5"')) + ink([...bd, bd[0]], 6, { color: K.line, taper: [0, 0] });
+  return s + head(o);
+}
+// ---- the monster: the same cat, as big as a house. open 0..1 = jaw. mid = what is drawn inside the mouth
+function monster({ open = 1, eyes = 1, look = [0, 0], mid = '', chew = 0, glow = 1, brow = 1, cheeks = 0, happy = 0 } = {}) {
+  const U = 520 * open, D = 430 * open, W = 600 + 60 * open + 40 * chew, up = -U * 0.55, C = '#1b1736', R = rng(12);
+  const hd = sym([[0, -760 + up], [240, -770 + up], [430, -700 + up], [690, -470 + up], [840 + 60 * cheeks, -140 + up * 0.4], [860 + 110 * cheeks, 160], [760 + 80 * cheeks, 420 + D * 0.6], [480, 640 + D], [0, 720 + D]]), h = curve(hd);
+  const [a, p] = rg([0, -300, 1300], [[0, '#4a4384'], [0.5, '#2a2553'], [1, '#141029']]);
+  const ear = k => g(shape([[-190, 180, 1], [-150, -120], [-10, -420, 1], [150, -170], [220, 120, 1], [180, 420, 1], [-60, 460, 1]], C) + shape([[-110, 100, 1], [-86, -80], [-6, -290, 1], [86, -120], [140, 70, 1]], '#a34a6c') + ink([[-190, 180], [-150, -120], [-10, -420, 1], [150, -170], [220, 120]], 16, { color: '#0b0818', taper: [0.02, 0.02] }), { x: k * 470, y: -620 + up, sx: k, sy: 1, rot: k * 10 });
+  // spiky fur all round
+const S = require('../pen.js').sample(hd, true, 7), M = S.length, pt = (i, k) => { const [x, y] = S[(i + M) % M], [x0, y0] = S[(i - 1 + M) % M], [x1, y1] = S[(i + 1) % M], tx = x1 - x0, ty = y1 - y0, l = Math.hypot(tx, ty) || 1; return [x + ty / l * k, y - tx / l * k]; }; let fur = '';
+  for (let i = 0; i < M; i++) { const len = 44 + 58 * R(), v = pt(i, -8), t = pt(i + 0.0, len), n = pt(i + 1, -8), q = [t[0] + (n[0] - v[0]) * 0.8, t[1] + (n[1] - v[1]) * 0.8]; fur += (i ? '' : `M${v[0].toFixed(0)} ${v[1].toFixed(0)}`) + `Q${((v[0] + t[0]) / 2).toFixed(0)} ${((v[1] + t[1]) / 2).toFixed(0)} ${q[0].toFixed(0)} ${q[1].toFixed(0)}Q${((n[0] + q[0]) / 2 + (v[0] - n[0]) * 0.12).toFixed(0)} ${((n[1] + q[1]) / 2 + (v[1] - n[1]) * 0.12).toFixed(0)} ${n[0].toFixed(0)} ${n[1].toFixed(0)}`; }
+  let s = ear(-1) + ear(1) + fill(fur + 'Z', '#211c43', 'stroke="#0b0818" stroke-width="13" stroke-linejoin="round"') + a + fill(h, p) + clip(h, ink([[-640, -380 + up], [-420, -620 + up], [-120, -700 + up]], 54, { color: '#8f8bd6', opacity: 0.35, taper: [0.5, 0.5] }) + shape([[380, -800 + up, 1], [1000, -500, 1], [1000, 1300, 1], [200, 1300, 1], [620, 700], [690, 100]], '#0d0a20', 'opacity=".5"'));
+  // eyes
+  for (const k of [-1, 1]) {
+    const ey = -360 + up, q = curve(happy ? [[-150, 30], [-80, -40], [0, -60], [80, -40], [150, 30], [80, -8], [0, -24], [-80, -8]] : [[-160, -54 * brow, 1], [-60, -30], [60, 6 + 10 * brow], [150, 74 * brow, 1], [90, 92], [-20, 86], [-120, 40]].map(([x, y, c]) => (c ? [-x, y, 1] : [-x, y])));
+    s += `<g transform="translate(${k * 330} ${ey}) scale(${k} ${(happy ? 1 : eyes).toFixed(3)})">${blur(fill(q, '#ffb02e', `opacity="${0.75 * glow}"`), 26)}${fill(q, '#ffd94f')}${happy ? '' : clip(q, fill(ell(look[0] * k + 6, 30 + look[1], 20, 78), '#1a0f1e') + fill(ell(look[0] * k - 24, 0 + look[1], 14, 12), '#fff'))}${line(q, 10, '#0b0818')}</g>`;
+  }
+  const ny = Math.min(-90, -U * 0.86 - 70); s += shape([[-58, ny - 30], [0, ny - 42], [58, ny - 30], [0, ny + 30]], '#d9728a') + ink([[0, ny + 28], [0, Math.max(ny + 44, open < 0.06 ? 6 : -U * 0.86)]], 12, { color: '#0b0818', taper: [0, 0] });
+  for (const k of [-1, 1]) for (let i = 0; i < 3; i++) s += ink([[k * 560, -60 + i * 62 + up * 0.6], [k * 1040, -140 + i * 110 + up * 0.6]], 11, { color: '#8f8bd6', opacity: 0.75, taper: [0.05, 0.6] });
+  if (open < 0.06) {   // shut: a satisfied cat mouth
+    const m = [[-300, -10 + 16 * chew], [-160, 74 + 10 * chew], [0, 6, 1], [160, 74 - 10 * chew], [300, -10 - 16 * chew]]; s += ink(m, 20, { color: '#0b0818', taper: [0.1, 0.1] }) + ink(m.map(([x, y, c]) => (c ? [x, y + 12, 1] : [x, y + 12])), 7, { color: '#8f8bd6', opacity: 0.5, taper: [0.3, 0.3] });
+    for (const k of [-1, 1]) s += shape([[k * 196, 58, 1], [k * 168, 150, 1], [k * 126, 62, 1]], '#fffaf0') + line(curve([[k * 196, 58, 1], [k * 168, 150, 1], [k * 126, 62, 1]]), 8, '#0b0818');
+    return s;
+  }
+  const ho = sym([[0, -U * 0.86], [150, -U * 1.0], [340, -U * 0.94], [W - 60, -U * 0.5], [W, 10], [W - 90, D * 0.62], [330, D * 1.0], [0, D * 1.08]]), od = curve(ho), [b, q] = rg([0, 60, 700], [[0, '#22040f'], [0.55, '#4f0f26'], [1, '#a02f4c']]);
+  s += b + fill(od, q) + clip(od, shape(sym([[0, D * 0.42], [180, D * 0.34], [350, D * 0.56], [430, D * 1.3, 1]]), '#ee7189') + ink([[0, D * 0.44], [4, D * 1.2]], 14, { color: '#b9445c', taper: [0.2, 0] }) + mid);
+  const tooth = (x, y, w, len, dn) => { const t = curve([[x - w, y, 1], [x - w * 0.7, y + dn * len * 0.45], [x, y + dn * len, 1], [x + w * 0.7, y + dn * len * 0.45], [x + w, y, 1]]); return fill(t, '#fffaf0') + clip(t, shape([[x + w * 0.1, y - 20 * dn, 1], [x + w * 1.6, y - 20 * dn, 1], [x + w * 1.6, y + dn * len, 1], [x, y + dn * len, 1], [x + w * 0.3, y + dn * len * 0.4]], '#d6c3b8', 'opacity=".9"')) + line(t, 8, '#3a1a2c'); };
+  const f = Math.min(1, open * 1.6), upY = x => -U * (0.86 + 0.14 * Math.sin(Math.min(1, Math.abs(x) / 160) * Math.PI / 2)) + (Math.abs(x) > 340 ? (Math.abs(x) - 340) * 0.7 * open : 0) - 8, loY = x => D * (1.06 - 0.06 * Math.abs(x) / 330) - (Math.abs(x) > 330 ? (Math.abs(x) - 330) * 0.62 * open : 0) + 8;
+  let tt = ''; for (const [x, w, l] of [[60, 44, 110], [160, 46, 116], [285, 66, 270], [410, 50, 150], [505, 44, 130]]) for (const k of [-1, 1]) tt += tooth(k * x, upY(x) - 20, w, l * f, 1);
+  for (const [x, w, l] of [[70, 44, 104], [170, 46, 112], [280, 58, 210], [400, 48, 134], [494, 42, 120]]) for (const k of [-1, 1]) tt += tooth(k * x, loY(x) + 20, w, l * f, -1);
+  s += clip(od, tt);
+  return s + line(od, 26, '#0b0818') + g(line(od, 7, '#8f8bd6', 'opacity=".45"'), { y: -12 });
+}
+module.exports = { sit, head, held, monster, hat, paw, eye, K };
+
+};
+D['cat3.js']=(module,exports,require)=>{// The kitten that is the full stop of the title: curled up asleep, about 200 units across, centre 0,0
+'use strict';
+const { curve, ink, fill, shape, line, ell, clip, lg, g, blur } = require('../pen.js');
+const K = { top: '#3a3860', mid: '#232140', low: '#151428', line: '#0b0a16', hi: '#7f7cb4', ear: '#b9718c' };
+function kitten({ breath = 0, ear = 0, z = 0 } = {}) {
+  const k = 1 + 0.028 * breath, body = [[-96, 22], [-92, -22], [-62, -62], [-12, -80], [42, -74], [84, -42], [100, 6], [88, 50], [48, 76], [-8, 82], [-62, 70]], bd = curve(body), [a, p] = lg([-40, -80, 40, 84], [[0, K.top], [0.45, K.mid], [1, K.low]]);
+  let s = blur(fill(ell(6, 80, 104, 16), '#8a6a4c', 'opacity=".45"'), 7) + a;
+  let b = fill(bd, p) + clip(bd, shape([[20, -90, 1], [110, -60, 1], [120, 90, 1], [-20, 96, 1], [56, 50], [66, 0], [46, -46]], K.low, 'opacity=".7"') + ink([[-58, -44], [-14, -64], [36, -60]], 9, { color: K.hi, opacity: 0.42, taper: [0.5, 0.5] }) + [[-30, -34], [0, -40], [30, -36], [54, -20]].map(([x, y]) => ink([[x, y], [x + 7, y + 10]], 3, { color: K.hi, opacity: 0.5 })).join('')) + line(bd, 4, K.line);
+  s += g(b, { x: 0, y: 82, sx: 1 / Math.sqrt(k), sy: k, s: 1 }).replace('translate(0 82)', 'translate(0 82)').replace('rotate(0 0 0)', 'translate(0 -82)');
+  // tail sweeps round the front and ends beside the nose
+  const tl = [[92, 32], [84, 66], [44, 84], [-8, 84], [-48, 70]]; s += ink(tl, 36, { color: K.line, taper: [0.1, 0.12] }) + ink(tl, 29, { color: K.mid, taper: [0.1, 0.14] }) + ink([[70, 66], [40, 77], [0, 77]], 6, { color: K.hi, opacity: 0.35, taper: [0.5, 0.5] });
+  // head resting on it
+  const hd = [[-98, 26], [-94, -4], [-70, -22], [-40, -24], [-12, -10], [-2, 16], [-10, 44], [-34, 60], [-66, 60], [-90, 48]], h = curve(hd), er = (x, y, r, e) => g(shape([[-19, 12, 1], [-9, -12], [4, -30, 1], [14, -8], [20, 14, 1]], K.mid) + shape([[-9, 8, 1], [-3, -8], [4, -18, 1], [9, -4], [11, 9, 1]], K.ear) + ink([[-19, 12], [-9, -12], [4, -30, 1], [14, -8], [20, 14]], 4, { color: K.line, taper: [0.02, 0.02] }), { x, y, rot: r + e });
+  let q = er(-80, -14, -26, 0) + er(-24, -18, 20, ear * 9) + fill(h, K.mid) + clip(h, shape([[-30, -30, 1], [10, -20, 1], [10, 70, 1], [-50, 70, 1], [-18, 40], [-14, 8]], K.low, 'opacity=".75"') + ink([[-88, 4], [-72, -10], [-52, -14]], 7, { color: K.hi, opacity: 0.5, taper: [0.5, 0.5] })) + ink([...hd, hd[0]], 4, { color: K.line, taper: [0, 0] });
+  q += ink([[-84, 20], [-75, 28], [-64, 22]], 4.4, { color: '#f4dc92', taper: [0.25, 0.25] }) + ink([[-42, 22], [-31, 28], [-20, 20]], 4.4, { color: '#f4dc92', taper: [0.25, 0.25] }) + shape([[-58, 32], [-53, 30], [-48, 32], [-53, 38]], '#e893a8') + ink([[-62, 42], [-57.5, 45], [-53, 39], [-48.5, 45], [-44, 42]], 2.6, { color: '#8f87b8', taper: [0.2, 0.2] }) + fill(ell(-82, 38, 9, 5), '#e0708c', 'opacity=".45"') + fill(ell(-22, 38, 9, 5), '#e0708c', 'opacity=".45"');
+  s += q + ink([[-96, 34], [-122, 30]], 2, { color: '#6d6a94', taper: [0.1, 0.5] }) + ink([[-95, 41], [-119, 46]], 2, { color: '#6d6a94', taper: [0.1, 0.5] });
+  return s + (z > 0 ? [[0, 1], [0.5, 0.74]].map(([o, m]) => { const u = (z + o) % 1; return `<text transform="translate(${(-70 - 46 * u + 10 * Math.sin(u * 7)).toFixed(1)} ${(-56 - 92 * u).toFixed(1)}) rotate(-12) scale(${(m * (0.6 + 0.6 * u)).toFixed(2)})" font-family="Segoe Print" font-weight="700" font-size="50" fill="#6b5a86" opacity="${Math.min(1, Math.min(u * 5, (1 - u) * 3)).toFixed(2)}">z</text>`; }).join('') : '');
+}
+module.exports = { kitten };
+
+};
+D['sync.js']=(module,exports,require)=>{// 兩支手機共用一隻小貓。資料放在 Firebase Realtime Database，用它的網址直接讀寫，不用別的套件。
+// 資料長這樣：{ lv: 0..10, ev: { m: 'up'|'down'|'eat', t: 時間, n: 這次的編號 }, fish: { 編號: 送的時間 } }
+'use strict';
+const MAX = 10, BOWL = 5, TS = { '.sv': 'timestamp' };
+const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clone = v => (v == null ? v : JSON.parse(JSON.stringify(v)));
+// 把 { 'fish/abc': null, lv: 3 } 這種修改套進資料
+function apply(tree, patch, now) {
+  const out = clone(tree) || {};
+  for (const [path, v] of Object.entries(patch)) {
+    const p = path.split('/').filter(Boolean); let o = out;
+    if (!p.length) { for (const k of Object.keys(out)) delete out[k]; Object.assign(out, clone(v) || {}); continue; }
+    for (const k of p.slice(0, -1)) o = o[k] && typeof o[k] === 'object' ? o[k] : (o[k] = {});
+    const last = p[p.length - 1]; if (v == null) delete o[last]; else o[last] = stamp(clone(v), now);
+  }
+  return out;
+}
+const stamp = (v, now) => (v && typeof v === 'object' ? ('.sv' in v ? now : Object.fromEntries(Object.entries(v).map(([k, q]) => [k, stamp(q, now)]))) : v);
+const tidy = d => ({ lv: Number.isFinite(d && d.lv) ? Math.max(0, Math.min(MAX, Math.round(d.lv))) : 1, ev: (d && d.ev && d.ev.n && d.ev) || null, fish: Object.entries((d && d.fish) || {}).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).map(([k, t]) => ({ id: k, t })) });
+
+function connect({ db, key, store, onChange, onNet, fetch: F = fetch, ES = EventSource, wait = ms => new Promise(r => setTimeout(r, ms)), now = Date.now }) {
+  const url = `${db.replace(/\/+$/, '')}/cats/${key}.json`;
+  let srv = store.get('srv'), out = store.get('out') || {}, going = null, es = null, beat = 0, heard = false, closed = false, tries = 0;
+  const view = () => tidy(apply(apply(srv, going || {}, now()), out, now()));
+  const keep = () => { store.set('srv', srv); store.set('out', { ...going, ...out }); };
+  const tell = () => { keep(); onChange(view(), { heard }); };
+  const net = s => onNet && onNet(s);
+  async function push() {
+    if (going || closed) return;
+    while (Object.keys(out).length && !closed) {
+      going = out; out = {};
+      try {
+        const c = new AbortController(), timer = setTimeout(() => c.abort(), 12000);
+        const r = await F(url, { method: 'PATCH', body: JSON.stringify(going), signal: c.signal }).finally(() => clearTimeout(timer));
+        if (r.status === 401 || r.status === 403) { going = null; out = {}; keep(); net('denied'); return tell(); }
+        if (!r.ok) throw Error('HTTP ' + r.status);
+        srv = apply(srv, { ...going, ...(await r.json().catch(() => ({}))) }, now()); going = null; tries = 0; keep();
+      } catch (e) { out = { ...going, ...out }; going = null; keep(); net('offline'); await wait(Math.min(15000, 1000 * 2 ** tries++)); }
+    }
+  }
+  function listen() {
+    if (closed) return; if (es) es.close();
+    const me = es = new ES(url); beat = now();
+    const on = (name, f) => me.addEventListener(name, e => { if (me !== es) return; beat = now(); f(e); });
+    const got = kind => e => {
+      const { path, data } = JSON.parse(e.data), base = path.replace(/^\/|\/$/g, '');
+      if (kind === 'put') srv = apply(srv, { [base]: data }, now());
+      else srv = apply(srv, Object.fromEntries(Object.entries(data || {}).map(([k, v]) => [base ? base + '/' + k : k, v])), now());
+      heard = true; net('ok'); tell();
+    };
+    on('put', got('put')); on('patch', got('patch')); on('keep-alive', () => net('ok')); on('cancel', () => { me.close(); net('denied'); });
+    // 瀏覽器不會說為什麼斷線：自己問一次，分清楚是沒網路，還是鑰匙不對
+    me.onerror = async () => { if (me !== es || closed) return; const code = await F(url).then(r => r.status, () => 0); if (me !== es || closed) return; if (code === 401 || code === 403) { me.close(); net('denied'); } else net('offline'); };
+  }
+  // 手機睡著再醒來，連線常常已經斷了：重新接一次
+  const wake = () => { if (now() - beat > 45000 || !es || es.readyState === 2) listen(); push(); };
+  const timer = setInterval(() => { if (now() - beat > 75000 || (es && es.readyState === 2)) listen(); }, 15000); if (timer.unref) timer.unref();
+  const change = p => { out = { ...out, ...p }; tell(); push(); };
+  const ev = m => ({ m, t: TS, n: id() });
+  listen(); push();
+  return {
+    view, wake,
+    mood(up) { const v = view(), e = ev(up ? 'up' : 'down'); change({ lv: Math.max(0, Math.min(MAX, v.lv + (up ? 1 : -1))), ev: e }); return e.n; },
+    eat() { const v = view(), f = v.fish[0]; if (!f) return null; const e = ev('eat'); change({ lv: Math.max(0, v.lv - 1), ev: e, ['fish/' + f.id]: null }); return e.n; },
+    feed() { if (view().fish.length >= BOWL) return null; const k = id(); change({ ['fish/' + k]: TS }); return k; },
+    close() { closed = true; clearInterval(timer); if (es) es.close(); },
+  };
+}
+module.exports = { connect, apply, tidy, MAX, BOWL };
+
+};
+D['draw.js']=(module,exports,require)=>{// 小貓的畫法。長相全部來自動畫（製作/src3），這裡只決定每一種大小的表情。
+'use strict';
+const P = require('pen.js'), C4 = require('cat4.js'), C3 = require('cat3.js');
+const { curve, ink, fill, shape, line, ell, clip, lg, g, blur, rg } = P;
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), W = 1080;
+// ---- 角、翅膀、虎牙：聖誕特集「她心裡的小怪獸」那一鏡的畫法
+const horn = k => g(shape([[-26, 26, 1], [-20, -16], [4, -62, 1], [24, -10], [28, 24, 1]], '#ff9d5c') + shape([[6, -56, 1], [24, -10], [28, 24, 1], [8, 24, 1], [10, -14]], '#e0583c', 'opacity=".7"') + ink([[-26, 26], [-20, -16], [4, -62, 1], [24, -10], [28, 24]], 6, { color: '#0c0a19', taper: [0.05, 0.05] }), { sx: k, sy: 1 });
+const wing = (k, f) => g(shape([[0, 0, 1], [70, -96], [168, -122, 1], [150, -62, 1], [186, -36, 1], [142, -4, 1], [156, 34, 1], [84, 30], [0, 40, 1]], '#6a4fc0') + ink([[0, 0], [70, -96], [168, -122, 1], [150, -62, 1], [186, -36, 1], [142, -4, 1], [156, 34, 1], [84, 30], [0, 40]], 6, { color: '#0c0a19', taper: [0.05, 0.05] }) + ink([[10, 10], [80, -50], [150, -100]], 5, { color: '#a78bf0', taper: [0.2, 0.4] }), { sx: k, sy: 1, rot: -k * 16 * f });
+const mini = (t, o) => g(wing(-1, Math.sin(t * o.flap)), { x: -84, y: -190 }) + g(wing(1, Math.sin(t * o.flap)), { x: 84, y: -190 }) + C4.sit(o) + `<g transform="translate(0 ${(-318 - 3 * o.breath).toFixed(1)}) rotate(${o.roll || 0} 0 90)">${g(horn(1), { x: -46, y: -122, rot: -12, s: 0.92 })}${g(horn(-1), { x: 46, y: -122, rot: 12, s: 0.92 })}${o.mouth === 'open' ? '' : [-1, 1].map(k => shape([[k * 17, 70, 1], [k * 11, 90, 1], [k * 4, 71, 1]], '#ffffff') + ink([[k * 17, 70], [k * 11, 90, 1], [k * 4, 71]], 2.4, { color: '#0c0a19', taper: [0, 0] })).join('')}</g>`;
+const heart = (x, y, s, c, rot = 0, op = 1) => g(fill(curve([[0, 16, 1], [-15, 2], [-17, -9], [-8, -16], [0, -8, 1], [8, -16], [17, -9], [15, 2]]), c) + fill(ell(-8, -7, 3.6, 2.4), '#fff', 'opacity=".85"'), { x, y, s, rot, op });
+const HEART = (x, y, s, c, op) => fill(`M${x} ${y + 62 * s}C${x - 30 * s} ${y + 34 * s} ${x - 72 * s} ${y + 6 * s} ${x - 72 * s} ${y - 28 * s}C${x - 72 * s} ${y - 74 * s} ${x - 18 * s} ${y - 78 * s} ${x} ${y - 38 * s}C${x + 18 * s} ${y - 78 * s} ${x + 72 * s} ${y - 74 * s} ${x + 72 * s} ${y - 28 * s}C${x + 72 * s} ${y + 6 * s} ${x + 30 * s} ${y + 34 * s} ${x} ${y + 62 * s}Z`, c, `opacity="${op}"`);
+const cushD = [[-300, -10], [-210, -58], [0, -70], [210, -58], [300, -10], [286, 34], [150, 58], [0, 62], [-150, 58], [-286, 34]];
+const cushion = (x, y, s) => g(fill(ell(0, 26, 330, 58), '#8a2f58', 'opacity=".35"') + shape(cushD, '#fff3d8') + shape([[-290, 6], [-150, 30], [0, 36], [150, 30], [290, 6], [280, 36], [150, 58], [0, 62], [-150, 58], [-280, 36]], '#f0c48c') + line(curve(cushD), 5, '#a8623f'), { x, y, s });
+function puff(x, y, u, s, c, c2) {
+  if (u <= 0 || u >= 1) return '';
+  const e = 1 - (1 - u) ** 2.4, A = Array.from({ length: 11 }, (_, i) => { const a = i / 11 * 6.283 + 0.3, r = 150 * s * (0.3 + 0.95 * e), q = (92 - 12 * (i % 3)) * s * (1 - u ** 2.2); return [x + Math.cos(a) * r * 1.15, y + Math.sin(a) * r * 0.82, Math.max(0.1, q)]; }).concat([[x, y, 130 * s * (1 - u) ** 0.7]]);
+  return A.map(p => fill(ell(p[0], p[1] + 6 * s, p[2] + 5 * s), c2)).join('') + A.map(p => fill(ell(p[0], p[1], p[2]), c)).join('');
+}
+const word = (s, x, y, size, k, op) => `<g transform="translate(${x} ${y}) rotate(-6) scale(${k.toFixed(3)})" opacity="${op.toFixed(2)}" font-weight="900" font-size="${size}" text-anchor="middle"><text y="${size * 0.36}" fill="#ffb02e" stroke="#4a2a8a" stroke-width="${size * 0.2}" paint-order="stroke" stroke-linejoin="round">${s}</text></g>`;
+
+// 裝魚的藍水盆和魚：第 2 集「道歉」那一鏡。原點在盆口中間，寬 620
+const fish = (x, y, s, rot, c = '#8fd3ff') => g(shape([[-46, 0], [-20, -20], [20, -18], [48, 0], [20, 18], [-20, 20]], c) + shape([[-40, 0, 1], [-78, -22, 1], [-68, 0], [-78, 22, 1]], c) + ink([[-46, 0], [-20, -20], [20, -18], [48, 0], [20, 18], [-20, 20], [-46, 0]], 3.4, { color: '#2a5a8a', taper: [0, 0] }) + ink([[-40, 0], [-78, -22, 1], [-68, 0], [-78, 22, 1], [-40, 0]], 3.4, { color: '#2a5a8a', taper: [0, 0] }) + fill(ell(26, -4, 6), '#17305a') + ink([[2, -12], [-4, 0], [2, 12]], 3, { color: '#2a5a8a', taper: [0.3, 0.3] }) + ink([[-18, -10], [4, -14], [22, -11]], 4, { color: '#fff', opacity: 0.8, taper: [0.4, 0.4] }), { x, y, s, rot });
+const FISH = ['#8fd3ff', '#ffc27a', '#9fe0c4', '#ffb0bd'];
+function tub(n) {
+  const rim = ell(0, 0, 310, 74), bw = curve([[-306, 6, 1], [-272, 150], [-226, 218], [0, 250], [226, 218], [272, 150], [306, 6, 1]]), [a, p] = lg([-300, 0, 300, 240], [[0, '#6fc0ff'], [0.45, '#2f86e6'], [1, '#1c4fa8']]);
+  let s = a + fill(bw, p) + clip(bw, [70, 130, 186].map(y => `<path d="M-310 ${y - 40}Q0 ${y + 36} 310 ${y - 40}" stroke="#1c4fa8" stroke-width="5" fill="none" opacity=".45"/>`).join('') + ink([[-262, 40], [-236, 140], [-196, 200]], 16, { color: '#c4e6ff', opacity: 0.75, taper: [0.3, 0.5] })) + line(bw, 4, '#173a78') + fill(rim, '#1c4fa8') + line(rim, 5, '#173a78');
+  const wt = ell(0, 8, 280, 56); s += clip(wt, fill(wt, '#8fdcf5') + fill(ell(-60, 0, 150, 22), '#c9f3ff', 'opacity=".8"'));
+  s += clip('M-300 -200H300V14A280 56 0 0 1 -280 14Z', [[-6, -14, 1.5, -10], [-150, -6, 1.4, 16], [146, -10, 1.4, -18], [-78, 18, 1.35, 8], [80, 18, 1.35, -6]].slice(0, n).map(([x, y, q, r], i) => fish(x, y, q, r, FISH[i % 4])).join(''));
+  return s + `<path d="M-310 0A310 74 0 0 0 310 0" stroke="#8fd0ff" stroke-width="13" fill="none"/><path d="M-310 0A310 74 0 0 0 310 0" stroke="#173a78" stroke-width="3" fill="none" transform="translate(0 8)"/>`;
+}
+const prefix = (s, k) => s.replace(/(id="|url\(#)/g, `$1${k}`);
+const tubSvg = n => { P.resetIds(); return prefix(tub(n), 'tub'); };
+// 粉紅心房，上面一排小燈泡
+function room(H, f) {
+  P.resetIds();
+  const [d, p] = rg([540, f - 420, 1300], [[0, '#fff1ee'], [0.45, '#ffc3cf'], [1, '#e8718f']]);
+  let s = d + `<rect width="${W}" height="${H}" fill="${p}"/>` + HEART(540, f - 460, 6.4, '#ffffff', 0.28) + HEART(540, f - 460, 5.7, '#fff6ec', 0.75);
+  const w = Array.from({ length: 13 }, (_, i) => [i * 92 - 12, 14 + 34 * Math.abs(Math.sin(i / 12 * Math.PI * 2))]); s += ink(w, 5, { color: '#2d2a5c', taper: [0, 0] }) + w.map(([x, y], i) => { const c = ['#ffd27a', '#ff8aa5', '#8fe3b0', '#8fc8ff'][i % 4], [a, q] = rg([x, y + 24, 66], [[0, c, 0.95], [1, c, 0]]); return a + fill(ell(x, y + 24, 66), q) + fill(ell(x, y + 22, 13), '#fffbe6'); }).join('');
+  s += fill(ell(540, f + 620, 1150, 640), '#f08aa3') + fill(ell(540, f + 640, 1090, 640), '#f7a3b6') + cushion(540, f, 1.35);
+  return prefix(s, 'bg');
+}
+const LV = [
+  { s: 2.1 },
+  { s: 0.85, e: { open: 1, big: 0.95 }, m: 'cat' }, { s: 1.02, e: { open: 1, big: 0.9 }, m: 'cat', cry: '喵？' },
+  { s: 1.22, e: { open: 0.86, big: 0.8, slant: 0.4 }, m: 'flat', cry: '哼。' }, { s: 1.42, e: { open: 0.76, big: 0.72, slant: 0.7 }, m: 'flat', cry: '哼！' }, { s: 1.68, e: { open: 0.7, big: 0.62, slant: 1 }, m: 'flat', cry: '嗷嗚！' },
+  { s: 0.5, cry: '呵。' }, { s: 0.58, cry: '呵呵。' }, { s: 0.67, cry: '吼～' }, { s: 0.76, cry: '吼～～' }, { s: 0.74, cry: '吼～～～' },
+];
+const kind = n => (n === 0 ? 'ball' : n < 6 ? 'kitten' : 'monster');
+// 一隻活的小貓：給牠大小和發生的事，每一格畫一次
+function Cat(svg, still) {
+  let H = 2000, floor = 1400, from = [540, 1700], lv = 1, size = LV[1].s, vel = 0, act = null, swap = null, hearts = [], cry = null, meal = [], last = 0, blinkAt = 2;
+  const EAT = 0.62;
+  function go(n, how, t) {
+    const old = lv, L = LV[n]; lv = n; act = { up: how === 'up', t };
+    if (kind(old) !== kind(n)) { swap = { t }; size = L.s * (n > old ? 0.72 : 1.3); vel = 0; } else vel += (n > old || how === 'up' ? 2.2 : -1.4) * L.s;
+    if (how === 'up') cry = { s: L.cry || '喵？', t, big: n >= 8 };
+    else { cry = { s: how === 'eat' ? (n < 6 ? '好吃～' : '啊嗚！') : n === 0 ? '呼……' : n < 6 ? '喵～' : '呼嚕～', t }; for (let i = 0; i < 7; i++) hearts.push({ x: 540 + [-300, 310, -390, 220, -190, 400, 30][i], t: t + i * 0.09, k: 3 + 0.7 * (i % 4), c: ['#ff6f8e', '#ff4d76', '#ffa3b8'][i % 3] }); }
+  }
+  const mouthY = () => { const y0 = floor - 36; return kind(lv) === 'ball' ? y0 - 100 : kind(lv) === 'kitten' ? y0 - 245 * size : monY(y0); };
+  const monY = y0 => Math.max(Math.min(y0 - 700 * size, lv === 10 ? H * 0.45 : 1e9), lv >= 8 ? H * 0.4 : 0);
+  return {
+    get lv() { return lv; }, place(h, f, p) { H = h; floor = f; from = p; },
+    set(n) { lv = n; size = LV[n].s; vel = 0; act = swap = cry = null; hearts = []; meal = []; },
+    // 送魚和吃魚都是先看到魚飛過去；吃的時候，魚到嘴邊才變小
+    mood(n, how, t) { if (how === 'eat') meal.push({ t, n, c: FISH[meal.length % 4] }); else go(n, how, t); },
+    busy: () => meal.length > 0,
+    draw(t) {
+      P.resetIds();
+      while (meal.length && t - meal[0].t > EAT) go(meal.shift().n, 'eat', t);
+      const L = LV[lv], dt = Math.min(0.05, Math.max(0, t - last)); last = t;
+      vel += ((L.s - size) * 130 - vel * 11) * dt; size += vel * dt; if (still) { size = L.s; vel = 0; }
+      if (t > blinkAt + 0.16) blinkAt = t + 1.8 + 2.6 * Math.random();
+      const blink = t > blinkAt ? 0.05 : 1, a = act ? t - act.t : 9, wait = meal.length ? cl((t - meal[0].t) / EAT) : 0, happy = !wait && act && !act.up && a < 1.5, mad = act && act.up && a < 0.75, br = still ? 0 : Math.sin(t * 2.2), hop = happy && !still ? 46 * Math.abs(Math.sin(a * 7)) * (1 - a / 1.5) : 0;
+      const shake = mad && lv >= 8 && !still ? 16 * (1 - a / 0.75) : 0, y0 = floor - 36; let s = '', top = 0;
+      if (kind(lv) === 'ball') { s += g(C3.kitten({ breath: br, z: still ? 0.4 : t * 0.35 }), { x: 540, y: y0 - 82 * size, s: size }); top = y0 - 420; }
+      else if (kind(lv) === 'kitten') {
+        const e = { ...L.e, open: L.e.open * blink }; if (happy) e.happy = 1; if (mad) { e.open = 0.95; e.big = 0.55; e.slant = Math.max(0.6, L.e.slant || 0); } if (wait) { e.open = 1; e.big = 0.95; e.slant = 0; }
+        s += g(mini(t, { e, mouth: mad || wait ? 'open' : happy ? 'cat' : L.m, breath: br, tail: still ? 0 : Math.sin(t * (2.4 + lv)), flap: still ? 0 : mad || happy ? 22 : 3 + lv, roll: mad ? -5 : still ? 0 : 3 * Math.sin(t * 1.7), blush: 1.1, ear: mad ? 1 : 0 }), { x: 540, y: y0 - hop, s: size }); top = y0 - 560 * size;
+      } else {
+        const full = lv === 10, open = wait ? 0.55 * Math.sin(Math.PI / 2 * cl(wait * 1.6)) : full ? (happy ? 0 : 0.82 + 0.1 * br + (mad ? 0.12 : 0)) : mad && lv >= 8 ? 0.5 * Math.sin(Math.PI * cl(a / 0.75)) : 0, yy = monY(y0);
+        s += (full ? '' : blur(fill(ell(540, y0 + 10, 820 * size, 60 * size), '#1a0f3c', 'opacity=".4"'), 16)) + g(C4.monster({ open, eyes: happy ? 1 : blink, happy: happy ? 1 : 0, cheeks: happy ? 0.7 : 0, chew: happy ? 0.7 * Math.sin(t * 13) : 0, look: [0, still ? 0 : 6 * Math.sin(t)], glow: 1.1 }), { x: 540, y: yy, sx: size * (1 - 0.006 * br), sy: size * (1 + 0.012 * br) }); top = Math.max(430, yy - 1060 * size);
+      }
+      if (swap) { const u = (t - swap.t) / 0.6; if (u < 1) s += puff(540, y0 - 420, 0.12 + 0.88 * u, 2.5, '#d9ccf5', '#8d78c0'); else swap = null; }
+      hearts = hearts.filter(h => t - h.t < 1.7); for (const h of hearts) { const u = (t - h.t) / 1.7; if (u > 0) s += heart(h.x + 24 * Math.sin(u * 7 + h.x), floor - 330 - 760 * u, h.k * Math.min(1, u * 7), h.c, 14 * Math.sin(u * 9 + h.k), 1 - u ** 3); }
+      if (meal.length) { const u = wait, x = from[0] + (540 - from[0]) * u, y = from[1] + (mouthY() - from[1]) * u - 260 * Math.sin(Math.PI * u); s += fish(x, y, 1.9 * (1 - 0.35 * u), -60 + 100 * u, meal[0].c); }
+      if (cry) { const u = t - cry.t, life = cry.big ? 1.7 : 1.3; if (u < life) { const q = cl(u / 0.2), k = q < 1 ? q * (1 + 0.9 * (1 - q)) : 1; s += word(cry.s, 540 + (kind(lv) === 'monster' ? 0 : 150), lv === 10 ? H * 0.66 : Math.max(cry.big ? 520 : 470, top - 40), cry.big ? 230 : 170, k * (cry.big && !still ? 1 + 0.04 * Math.sin(t * 40) : 1), cl((life - u) / 0.25)); } else cry = null; }
+      svg.innerHTML = `<g transform="translate(${(shake * Math.sin(t * 70)).toFixed(1)} ${(shake * Math.cos(t * 61)).toFixed(1)})">${s}</g>`;
+    },
+  };
+}
+module.exports = { Cat, room, tubSvg, fish, W, mini, g };
+
+};
+// 畫面：她的手機（不開心、開心、餵牠吃）和他的手機（送一條魚）
+'use strict';
+const { connect, BOWL } = require('sync.js'), { Cat, room, tubSvg, W } = require('draw.js');
+const $ = q => document.querySelector(q), now = () => performance.now() / 1000;
+const q = new URLSearchParams(location.hash.slice(1)), key = q.get('k') || '', him = q.get('me') === 'him', ok = key.length >= 24 && !/[.#$[\]/]/.test(key) && ['her', 'him'].includes(q.get('me'));
+const SAY = ['縮成一球，睡著了', '跟馬克杯一樣大', '跟枕頭一樣大', '跟行李箱一樣大', '跟冰箱一樣大', '跟嘟嘟車一樣大', '跟大象一樣大', '跟房子一樣大', '跟一座山一樣大', '跟一座島一樣大', him ? '牠在台灣叫，你這邊都聽得到' : '在台灣叫一聲，他那邊都聽得到'];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, cat = Cat($('#cat'), still);
+document.body.className = ok ? (him ? 'him' : 'her') : 'none';
+$('#tag').textContent = him ? '她心裡的小怪獸' : '妳心裡的小怪獸';
+
+function layout() {
+  const r = $('#phone').getBoundingClientRect(), k = W / r.width, H = Math.round(r.height * k), b = $('#bar').getBoundingClientRect(), t = $('#tub').getBoundingClientRect(), f = Math.round((b.top - r.top) * k - 96);
+  for (const s of [$('#bg'), $('#cat')]) s.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  $('#bg').innerHTML = room(H, f); cat.place(H, f, [(t.left - r.left + t.width / 2) * k, (t.top - r.top + t.height / 3) * k]);
+}
+const ago = t => { const m = Math.max(0, Math.floor((Date.now() - t) / 60000)); return m < 1 ? '剛剛' : m < 60 ? `${m} 分鐘前` : m < 1440 ? `${Math.floor(m / 60)} 小時前` : `${Math.floor(m / 1440)} 天前`; };
+let v = null, seen = null, tubN = -1, net = 'wait', since = Date.now();
+function words() {
+  const bad = net === 'denied' ? '這把鑰匙打不開，請用原本的完整連結' : net !== 'ok' && Date.now() - since > 4000 ? '現在連不上網路，連上後會自動送出' : ''; $('#net').textContent = bad; $('#net').hidden = !bad;
+  if (!v || !seen) { $('#say').textContent = net === 'denied' ? '找不到小貓' : '正在找小貓…'; return; }
+  const n = v.fish.length, e = v.ev; $('#say').textContent = SAY[v.lv];
+  $('#when').textContent = him && e ? (e.m === 'eat' ? `她${ago(e.t)}收下你的魚` : `她${ago(e.t)}${e.m === 'up' ? '不開心' : '開心了一下'}`) : '';
+  if (n !== tubN) { tubN = n; $('#tub svg').innerHTML = tubSvg(n); }
+  $('#fishSay').textContent = him ? (n >= BOWL ? '盆子滿了，等她來餵' : n ? `盆子裡有 ${n} 條魚，等她餵` : '盆子是空的') : n ? `他送來 ${n} 條魚` : '他送魚來，會出現在這裡';
+  $('#eat').hidden = him || !n; $('#feed').disabled = n >= BOWL; $('#down').disabled = v.lv === 0;
+}
+if (!ok) { cat.set(0); $('#say').textContent = '這個連結少了鑰匙'; $('#when').textContent = '請打開傳給你的那個完整連結'; }
+else {
+  const box = `cat:${key.slice(0, 8)}:${him ? 'him' : 'her'}:`, store = { get: k => { try { return JSON.parse(localStorage.getItem(box + k)); } catch { return null; } }, set: (k, d) => { try { localStorage.setItem(box + k, JSON.stringify(d)); } catch { } } };
+  seen = store.get('seen');   // 上次看到的樣子：下次打開時，從那個大小變成現在的大小
+  const mark = () => { seen = { n: v.ev && v.ev.n, lv: v.lv }; store.set('seen', seen); };
+  if (seen) cat.set(seen.lv);
+  const link = connect({
+    db: DB, key, store,
+    onNet(s) { if (s !== net) { net = s; since = Date.now(); words(); } },
+    onChange(next, { heard }) {
+      v = next; if (!heard && !seen) return; document.body.classList.add('on'); const n = v.ev && v.ev.n;
+      if (!seen) { cat.set(v.lv); mark(); } else if (n !== seen.n) { cat.mood(v.lv, v.ev ? v.ev.m : 'down', now()); mark(); if (navigator.vibrate && v.ev && v.ev.m === 'up') navigator.vibrate(v.lv >= 8 ? [60, 40, 120] : 25); }
+      words();
+    },
+  });
+  v = link.view(); if (seen) document.body.classList.add('on'); words();   // 沒網路時打開，也能按
+  $('#up').onclick = () => link.mood(true); $('#down').onclick = () => link.mood(false); $('#eat').onclick = () => link.eat();
+  $('#feed').onclick = () => { if (link.feed()) { $('#tub').classList.remove('plop'); void $('#tub').offsetWidth; $('#tub').classList.add('plop'); } };
+  addEventListener('online', link.wake); addEventListener('pageshow', link.wake); document.addEventListener('visibilitychange', () => { if (!document.hidden) link.wake(); });
+  setInterval(words, 5000);
+}
+let prev = 0; const loop = ms => { if (ms - prev > 38) { prev = ms; cat.draw(ms / 1000); } requestAnimationFrame(loop); };
+addEventListener('resize', layout); addEventListener('hashchange', () => location.reload()); layout(); requestAnimationFrame(loop);
+
+})();</script>
+</body>
+</html>
